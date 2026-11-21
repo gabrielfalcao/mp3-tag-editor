@@ -29,9 +29,9 @@ import App from "./App";
 
 // import 'bootswatch/dist/pulse/bootstrap.min.css'
 
-import 'bootswatch/dist/quartz/bootstrap.min.css'
+// import 'bootswatch/dist/quartz/bootstrap.min.css'
 
-// import 'bootswatch/dist/sandstone/bootstrap.min.css'
+import 'bootswatch/dist/sandstone/bootstrap.min.css'
 
 // import "bootswatch/dist/slate/bootstrap.min.css";
 
