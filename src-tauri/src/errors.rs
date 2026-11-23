@@ -10,6 +10,8 @@ pub enum Error {
     IOCoreError(String),
     #[error("Runtime Error {0}")]
     RuntimeError(String),
+    #[error("Tauri Error {0}")]
+    TauriError(String),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;

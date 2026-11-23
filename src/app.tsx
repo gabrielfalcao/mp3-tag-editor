@@ -14,7 +14,7 @@ interface MP3Info {
 }
 
 interface Info {
-  name: number;
+  name: string;
   age: number;
 }
 interface CommandError {
@@ -35,10 +35,10 @@ function App() {
     listen<string>("file-selected", (event) => {
       setFile(event.payload);
     });
-    listen<Info>("info-sent", (event) => {
-      console.log({event})
-      setFile(event.payload);
-    });
+  /* listen<Info>("info-sent", (event) => {
+   *   console.log({event})
+   *   setFile(event.payload);
+   * }); */
   /* }); */
   return (
     <Container>
@@ -84,7 +84,8 @@ function App() {
             onClick={async (e) => {
               e.preventDefault();
               let info = await getInfo();
-              console.log(info);
+              console.log({info});
+              setInfo(info);
             }}
             type="button"
           >
