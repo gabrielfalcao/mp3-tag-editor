@@ -9,40 +9,37 @@ import Col from "react-bootstrap/Col";
 import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
 
-
-
 interface MP3Info {
   path: string;
 }
 
 interface Info {
-  name: number,
-  age: number,
+  name: number;
+  age: number;
 }
-  interface CommandError {
-    kind: 'NotFound' | 'DatabaseError';
+interface CommandError {
+  kind: "NotFound" | "DatabaseError";
   message: string;
 }
-
 
 function App() {
   const [file, setFile] = useState("");
   const [info, setInfo] = useState("");
-  const onEvent = new Channel<string>();
-  onEvent.onmessage = (message) => {
-    setFile(message.event);
-  };
   async function openFile() {
     await invoke<string>("open_file");
   }
   async function getInfo(): Info {
     await invoke<string>("get_info");
   }
-  useEffect(() => {
+  /* useEffect(() => { */
     listen<string>("file-selected", (event) => {
-    setFile(event.payload);
-  });
-  })
+      setFile(event.payload);
+    });
+    listen<Info>("info-sent", (event) => {
+      console.log({event})
+      setFile(event.payload);
+    });
+  /* }); */
   return (
     <Container>
       <Row>
@@ -87,7 +84,7 @@ function App() {
             onClick={async (e) => {
               e.preventDefault();
               let info = await getInfo();
-              console.log(info)
+              console.log(info);
             }}
             type="button"
           >

@@ -17,10 +17,12 @@ pub struct Info {
 
 #[tauri::command]
 fn get_info(app: AppHandle) -> Result<Info>{
-    Ok(Info {
+    let info = Info {
         name: format!("foobar"),
         age: 37
-    })
+    };
+    app.emit("info-sent", &info).unwrap();
+    Ok(info)
 }
 
 #[tauri::command]
