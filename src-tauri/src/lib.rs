@@ -53,8 +53,8 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
-            let window = app.get_webview_window("main").unwrap();
-            window.open_devtools();
+            // let window = app.get_webview_window("main").unwrap();
+            // window.open_devtools();
             Ok(())
         })
         .plugin(tauri_plugin_opener::init())
