@@ -31,15 +31,26 @@ function App() {
   async function getInfo(): Info {
     await invoke<string>("get_info");
   }
-  /* useEffect(() => { */
-    listen<string>("file-selected", (event) => {
+  async function setupListeners() {
+    const isMounted = [];
+
+    const unlistenFileSelected = await listen<string>(
+      "file-selected",
+      (event) => {
+        isMounted.push(unlistenFileSelected);
+        setFile(event.payload);
+      },
+    );
+    const unlistenGetInfo = await listen<Info>("info-sent", (event) => {
+      isMounted.push(unlistenGetInfo);
+      console.log({ event });
       setFile(event.payload);
     });
-  /* listen<Info>("info-sent", (event) => {
-   *   console.log({event})
-   *   setFile(event.payload);
-   * }); */
-  /* }); */
+    return isMounted
+  }
+  useEffect(() => {
+    setupListeners().then(fns => fns.map(fn => fn()))
+  });
   return (
     <Container>
       <Row>
@@ -84,7 +95,7 @@ function App() {
             onClick={async (e) => {
               e.preventDefault();
               let info = await getInfo();
-              console.log({info});
+              console.log({ info });
               setInfo(info);
             }}
             type="button"
