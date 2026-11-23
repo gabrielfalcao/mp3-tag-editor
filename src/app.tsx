@@ -25,6 +25,10 @@ interface CommandError {
 function App() {
   const [file, setFile] = useState("");
   const [info, setInfo] = useState("");
+  const [events, setEvents] = useState("");
+  const [enableEvents, setEnableEvents] = useState(true);
+  const receivedEvents = {};
+
   async function openFile() {
     await invoke<string>("open_file");
   }
@@ -32,25 +36,24 @@ function App() {
     await invoke<string>("get_info");
   }
   async function setupListeners() {
-    const isMounted = [];
-
-    const unlistenFileSelected = await listen<string>(
-      "file-selected",
-      (event) => {
-        isMounted.push(unlistenFileSelected);
-        setFile(event.payload);
-      },
-    );
-    const unlistenGetInfo = await listen<Info>("info-sent", (event) => {
-      isMounted.push(unlistenGetInfo);
+    await listen<string>("file-selected", (event) => {
+      /* setEvents({ ...(receivedEvents || {}), ...{ [event.event]: event.id } }); */
       console.log({ event });
       setFile(event.payload);
     });
-    return isMounted
+    await listen<Info>("info-sent", (event) => {
+      /* setEvents({ ...(receivedEvents || {}), ...{ [event.event]: event.id } }); */
+      console.log({ event });
+      setInfo(event.payload);
+    });
   }
   useEffect(() => {
-    setupListeners().then(fns => fns.map(fn => fn()))
-  });
+    if (enableEvents) {
+      setupListeners().then(() => {
+        setEnableEvents(false);
+      });
+    }
+  }, setEnableEvents);
   return (
     <Container>
       <Row>
@@ -101,6 +104,20 @@ function App() {
             type="button"
           >
             Get Info
+          </Button>
+        </Col>
+      </Row>
+      <Row>
+        <Col>
+          <Button
+            variant="warning"
+            onClick={async (e) => {
+              e.preventDefault();
+              console.log({ receivedEvents });
+            }}
+            type="button"
+          >
+            Log Received Events
           </Button>
         </Col>
       </Row>

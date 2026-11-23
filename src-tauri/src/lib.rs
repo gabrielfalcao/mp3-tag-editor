@@ -4,7 +4,7 @@ pub mod errors;
 #[doc(inline)]
 pub use errors::{Error, Result};
 use serde::{Deserialize, Serialize};
-use tauri::{ipc::Channel, tray::TrayIconBuilder, AppHandle, Emitter, EventTarget};
+use tauri::{ipc::Channel, tray::TrayIconBuilder, AppHandle, Emitter, EventTarget, Manager};
 use tauri_plugin_dialog::DialogExt;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -53,9 +53,8 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
-            let tray = TrayIconBuilder::new()
-                .icon(app.default_window_icon().unwrap().clone())
-                .build(app)?;
+            let window = app.get_webview_window("main").unwrap();
+            window.open_devtools();
             Ok(())
         })
         .plugin(tauri_plugin_opener::init())
