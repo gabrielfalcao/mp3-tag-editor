@@ -21,7 +21,6 @@ interface MP3Info {
   cover_description: string | null;
 }
 
-
 interface CommandError {
   kind: "NotFound" | "DatabaseError";
   message: string;
@@ -49,18 +48,20 @@ function App() {
   async function getInfo(): MP3Info {
     await invoke<string>("get_info");
   }
+  let unlisten;
+
   async function setupListeners() {
-    await listen<MP3Info>("file-selected", (event) => {
+    unlisten = await listen<MP3Info>("file-selected", (event) => {
       /* setEvents({ ...(receivedEvents || {}), ...{ [event.event]: event.id } }); */
       if (!info?.title || !info?.artist || !info?.album) {
-          setInfo(event.payload)
+        setInfo(event.payload);
       }
       console.log(event.payload);
     });
     await listen<string>("cover-selected", (event) => {
       /* setEvents({ ...(receivedEvents || {}), ...{ [event.event]: event.id } }); */
-      setCoverImage(event.payload)
-      console.log({event});
+      setCoverImage(event.payload.cover_base64);
+      console.log({ event });
     });
   }
   useEffect(() => {
@@ -69,6 +70,11 @@ function App() {
         setEnableEvents(false);
       });
     }
+    return () => {
+      if (unlisten) {
+        unlisten();
+      }
+    };
   }, [setEnableEvents]);
   return (
     <Container>
@@ -77,30 +83,43 @@ function App() {
           <Form>
             <Form.Group className="mb-3" controlId="title-name">
               <Form.Label>Title</Form.Label>
-              <Form.Control type="text" placeholder="Unknown Title" value={info?.title} />
+              <Form.Control
+                type="text"
+                placeholder="Unknown Title"
+                value={info?.title}
+              />
             </Form.Group>
 
             <Form.Group className="mb-3" controlId="artist-name">
               <Form.Label>Artist</Form.Label>
-              <Form.Control type="text" placeholder="Unknown Artist"  value={info?.artist} />
+              <Form.Control
+                type="text"
+                placeholder="Unknown Artist"
+                value={info?.artist}
+              />
             </Form.Group>
 
             <Form.Group className="mb-3" controlId="album-name">
               <Form.Label>Album</Form.Label>
-              <Form.Control type="text" placeholder="Unknown Album" value={info?.album}/>
+              <Form.Control
+                type="text"
+                placeholder="Unknown Album"
+                value={info?.album}
+              />
             </Form.Group>
 
             <Form.Group className="mb-3" controlId="album-artist-name">
               <Form.Label>Album Artist</Form.Label>
-              <Form.Control type="text" placeholder="Unknown Album Artist" value={info?.album_artist} />
+              <Form.Control
+                type="text"
+                placeholder="Unknown Album Artist"
+                value={info?.album_artist}
+              />
             </Form.Group>
           </Form>
         </Col>
         <Col md={4}>
-          <Image
-            src={info?.cover_base64}
-            thumbnail
-          />
+          <Image src={info?.cover_base64} thumbnail />
           <Button
             variant={info?.cover ? "danger" : "success"}
             onClick={(e) => {
@@ -111,7 +130,6 @@ function App() {
           >
             {info?.cover ? "Change" : "Set Cover"} Image
           </Button>
-
         </Col>
       </Row>
       <Row>
