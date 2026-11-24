@@ -7,36 +7,31 @@ use serde::{Deserialize, Serialize};
 use tauri::{ipc::Channel, tray::TrayIconBuilder, AppHandle, Emitter, EventTarget, Manager};
 use tauri_plugin_dialog::DialogExt;
 
+#[doc(hidden)]
+pub mod mp3_loader;
+#[doc(inline)]
+pub use mp3_loader::{set_cover, transform_image_to_base64_blob, BasicTags};
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct MP3Info {
     pub path: String,
+    pub tags: BasicTags,
 }
-#[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct Info {
-    pub name: String,
-    pub age: i32,
-}
-
-#[tauri::command(rename_all = "snake_case")]
-fn get_info(app: AppHandle) -> std::result::Result<Info, String> {
-    let info = Info {
-        name: format!("foobar"),
-        age: 37,
-    };
-    app.emit("info-sent", &info).map_err(|e| e.to_string())?;
-    Ok(info)
+impl MP3Info {
+    pub fn load(path: &Path) -> Result<MP3Info> {
+        let tags = BasicTags::load(path)?;
+        Ok(MP3Info { path, tags })
+    }
 }
 
 #[tauri::command(rename_all = "snake_case")]
-fn open_file(app: AppHandle) -> Result<()> {
+fn open_file(app: AppHandle) -> Result<MP3Info> {
     app.dialog()
         .file()
         .add_filter("MP3 Files", &["mp3"])
         .pick_file(move |file_path| match file_path {
             Some(path) => {
-                let info = MP3Info {
-                    path: path.to_string(),
-                };
+                let info = MP3Info::load(path).unwrap();
                 app.emit("file-selected", info).unwrap();
                 println!("{path}");
             }
@@ -58,7 +53,7 @@ pub fn run() {
             Ok(())
         })
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![open_file, get_info])
+        .invoke_handler(tauri::generate_handler![open_file])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
