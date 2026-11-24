@@ -1,42 +1,40 @@
 #![allow(unused)]
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")] // hide console window on Windows in release
 #![expect(rustdoc::missing_crate_level_docs)] // it's an example
-use base64::{engine::general_purpose::STANDARD, Engine as _};
-use icns::{IconFamily, Image};
-use std::fs::File;
-use std::{fs, io::Cursor};
-
-use std::io::{BufReader, BufWriter};
-
-use image::imageops::FilterType;
-use image::{DynamicImage, GenericImageView, ImageFormat, ImageReader};
-use iocore::Path;
-
-use crate::{set_cover, Error, Result};
-use id3::{
-    frame::{Content, Picture, PictureType},
-    Frame, Tag, TagLike, Version,
+use std::{
+    fs,
+    fs::File,
+    io::{BufReader, BufWriter, Cursor},
 };
-use image::ImageFormat;
-use image::{imageops::FilterType, DynamicImage, GenericImageView, ImageFormat, ImageReader};
+
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use icns::{IconFamily, Image};
+use id3::{
+    Frame,
+    Tag,
+    TagLike,
+    Version,
+    frame::{Content, Picture, PictureType},
+};
+use image::{DynamicImage, GenericImageView, ImageFormat, ImageReader, imageops::FilterType};
 use iocore::Path;
-use iocore::Path;
+use serde::{Deserialize, Serialize};
 use sha3::{Digest, Sha3_256};
 
 use crate::{Error, Result};
-
-use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
-pub struct BasicTags {
+pub struct MP3Info {
+    pub path: String,
     pub artist: String,
     pub album: String,
     pub album_artist: Option<String>,
     pub title: String,
-    pub cover: Option<String>,
+    pub cover_base64: Option<String>,
+    pub cover: Vec<u8>,
     pub cover_description: Option<String>,
 }
-impl BasicTags {
-    pub fn load(path: Path) -> Result<BasicTags> {
+impl MP3Info {
+    pub fn load(path: &Path) -> Result<MP3Info> {
         let mut tag = Tag::read_from_path(&path).unwrap_or_else(|e| Tag::new());
         let artist = tag.artist().map(|s| s.to_string()).unwrap_or_default();
         let album = tag.album().map(|s| s.to_string()).unwrap_or_default();
@@ -48,24 +46,25 @@ impl BasicTags {
             .find(|pic| pic.picture_type == PictureType::CoverFront)
             .or_else(|| tag.pictures().next());
 
-        let cover_bytes = if let Some(pic) = picture {
-            pic.data.to_vec()
-        } else {
-            Vec::new()
-        };
+        let cover_bytes = if let Some(pic) = picture { pic.data.to_vec() } else { Vec::new() };
 
         let cover_path = if cover_bytes.len() > 0 {
             let mut hasher = Sha3_256::new();
-            hasher.update(cover_bytes);
+            hasher.update(&cover_bytes);
             let hash = hasher.finalize();
-            let cover_path = Path::tmp().join(&hash);
-            cover_path.write(&cover_bytes)?;
+            let cover_path = Path::tmp_file();
+            cover_path.write(&cover_bytes).map_err(|e| {
+                Error::RuntimeError(format!("failed to write cover data to {cover_path}"))
+            })?;
             Some(cover_path)
         } else {
             None
         };
-        let cover = if let Some(cover_path) = cover_path.clone() {
-            let reader = ImageReader::open(&cover_pth.to_path_buf())?.with_guessed_format()?;
+        let cover_base64 = if let Some(cover_path) = cover_path.clone() {
+            let reader = ImageReader::open(&cover_path.to_path_buf())
+                .unwrap()
+                .with_guessed_format()
+                .map_err(|e| Error::RuntimeError(e.to_string()))?;
             let mime_type = match reader.format() {
                 Some(mime) => mime.to_mime_type(),
                 None => {
@@ -79,12 +78,14 @@ impl BasicTags {
         } else {
             None
         };
-        Ok(BasicTags {
+        Ok(MP3Info {
+            path: path.to_string(),
             artist,
             album,
             album_artist,
             title,
-            cover,
+            cover_base64,
+            cover: cover_bytes,
             cover_description: None,
         })
     }
@@ -96,18 +97,15 @@ impl BasicTags {
         if let Some(album_artist) = self.album_artist.clone() {
             tag.set_album_artist(&album_artist);
         }
-        tag.write_to_path(&path, Version::Id3v24)?;
-        let data = self.cover.to_vec();
-        if data.len() > 0 {
-            let description = self
-                .cover_description
-                .clone()
-                .unwrap_or_else(|| format!("Front Cover"));
-            let mime_type = if let Ok(guessed) = image::guess_format(&data) {
+        tag.write_to_path(&path, Version::Id3v24).map_err(|e| Error::Id3Error(e.to_string()))?;
+        if self.cover.len() > 0 {
+            let description =
+                self.cover_description.clone().unwrap_or_else(|| format!("Front Cover"));
+            let mime_type = if let Ok(guessed) = image::guess_format(&self.cover) {
                 guessed.to_mime_type()
             } else {
                 return Err(Error::RuntimeError(
-                    "could not guess mime type of cover picture",
+                    "could not guess mime type of cover picture".to_string(),
                 ));
             }
             .to_string();
@@ -115,37 +113,24 @@ impl BasicTags {
                 mime_type,
                 picture_type: PictureType::CoverFront, // Front cover type
                 description,
-                data,
+                data: self.cover.to_vec(),
             };
 
             // Add the picture frame to the tag
             tag.add_frame(Frame::with_content("APIC", Content::Picture(picture)));
         }
         // Save the changes back to the MP3 file
-        tag.write_to_path(&path, id3::Version::Id3v24)?;
+        tag.write_to_path(&path, id3::Version::Id3v24)
+            .map_err(|e| Error::Id3Error(e.to_string()));
         Ok(path)
     }
-}
-pub fn transform_image_to_base64_blob(path: &Path) -> Result<String> {
-    let reader = ImageReader::open(&path.to_path_buf())?.with_guessed_format()?;
-    let mime_type = match reader.format() {
-        Some(mime) => mime.to_mime_type(),
-        None => {
-            return Err(Error::RuntimeError(format!(
-                "cannot detect image format of {path}",
-            )));
-        }
-    };
-    let bytes = self.path.read_bytes()?;
-    let b64 = STANDARD.encode(&bytes);
-    Ok(format!("data:{mime_type};base64,{}", b64))
 }
 
 pub fn set_cover(mp3_path: Path, cover_path: Path, description: Option<String>) -> Result<()> {
     // Read an existing tag or create a new one
     let mut tag = Tag::read_from_path(&mp3_path).unwrap_or_else(|_| Tag::new());
 
-    let data = cover_path.read_bytes()?;
+    let data = cover_path.read_bytes().unwrap();
     let description = description.unwrap_or_else(|| "Cover".to_string());
     let mime_type = if let Ok(guessed) = image::guess_format(&data) {
         guessed.to_mime_type()
@@ -165,7 +150,8 @@ pub fn set_cover(mp3_path: Path, cover_path: Path, description: Option<String>) 
     tag.add_frame(Frame::with_content("APIC", Content::Picture(picture)));
 
     // Save the changes back to the MP3 file
-    tag.write_to_path(&mp3_path, id3::Version::Id3v24)?;
+    tag.write_to_path(&mp3_path, id3::Version::Id3v24)
+        .map_err(|e| Error::Id3Error(e.to_string()))?;
 
     Ok(())
 }

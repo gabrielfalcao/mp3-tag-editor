@@ -13,12 +13,15 @@ import ButtonGroup from "react-bootstrap/ButtonGroup";
 
 interface MP3Info {
   path: string;
+  artist: string;
+  album: string;
+  album_artist: string | null;
+  title: string;
+  cover: string | null;
+  cover_description: string | null;
 }
 
-interface Info {
-  name: string;
-  age: number;
-}
+
 interface CommandError {
   kind: "NotFound" | "DatabaseError";
   message: string;
@@ -36,19 +39,14 @@ function App() {
   async function saveFile() {
     await invoke<string>("save_file", { file });
   }
-  async function getInfo(): Info {
+  async function getInfo(): MP3Info {
     await invoke<string>("get_info");
   }
   async function setupListeners() {
-    await listen<string>("file-selected", (event) => {
+    await listen<MP3Info>("file-selected", (event) => {
       /* setEvents({ ...(receivedEvents || {}), ...{ [event.event]: event.id } }); */
       console.log({ event });
       setFile(event.payload);
-    });
-    await listen<Info>("info-sent", (event) => {
-      /* setEvents({ ...(receivedEvents || {}), ...{ [event.event]: event.id } }); */
-      console.log({ event });
-      setInfo(event.payload);
     });
   }
   useEffect(() => {

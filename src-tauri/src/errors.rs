@@ -12,6 +12,10 @@ pub enum Error {
     RuntimeError(String),
     #[error("Tauri Error {0}")]
     TauriError(String),
+    #[error("Id3 Error {0}")]
+    Id3Error(String),
+    #[error("Parse Error {0}")]
+    ParseError(String),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;

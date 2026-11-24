@@ -1,47 +1,31 @@
 #![allow(unused)]
-#[doc(hidden)]
-pub mod errors;
-#[doc(inline)]
-pub use errors::{Error, Result};
+#[doc(hidden)] pub mod errors;
+#[doc(inline)] pub use errors::{Error, Result};
 use serde::{Deserialize, Serialize};
-use tauri::{ipc::Channel, tray::TrayIconBuilder, AppHandle, Emitter, EventTarget, Manager};
+use tauri::{AppHandle, Emitter, EventTarget, Manager, ipc::Channel, tray::TrayIconBuilder};
 use tauri_plugin_dialog::DialogExt;
+use iocore::Path;
 
-#[doc(hidden)]
-pub mod mp3_loader;
-#[doc(inline)]
-pub use mp3_loader::{set_cover, transform_image_to_base64_blob, BasicTags};
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct MP3Info {
-    pub path: String,
-    pub tags: BasicTags,
-}
-impl MP3Info {
-    pub fn load(path: &Path) -> Result<MP3Info> {
-        let tags = BasicTags::load(path)?;
-        Ok(MP3Info { path, tags })
-    }
-}
+#[doc(hidden)] pub mod mp3_loader;
+#[doc(inline)] pub use mp3_loader::{MP3Info, set_cover};
 
 #[tauri::command(rename_all = "snake_case")]
-fn open_file(app: AppHandle) -> Result<MP3Info> {
-    app.dialog()
-        .file()
-        .add_filter("MP3 Files", &["mp3"])
-        .pick_file(move |file_path| match file_path {
-            Some(path) => {
-                let info = MP3Info::load(path).unwrap();
-                app.emit("file-selected", info).unwrap();
+fn open_file(app: AppHandle) -> Result<()> {
+    app.dialog().file().add_filter("MP3 Files", &["mp3"]).pick_file(
+        move |file_path| match file_path {
+            Some(ref path) => {
+                let path = Path::from(file_path.expect("filepath").to_string());
+                let tags = MP3Info::load(&path).unwrap();
+                app.emit("file-selected", tags).unwrap();
                 println!("{path}");
             }
             None => {
                 eprintln!("no path");
             }
-        });
+        },
+    );
     Ok(())
 }
-use iocore::Path;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
