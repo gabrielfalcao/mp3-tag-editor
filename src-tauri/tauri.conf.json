@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "mp3-tag-editor",
+  "productName": "MP3 Tag Editor",
   "version": "0.1.0",
-  "identifier": "mp3-tag-editor",
+  "identifier": "MP3 Tag Editor",
   "build": {
     "beforeDevCommand": "deno task dev",
     "devUrl": "http://localhost:1420",
@@ -13,7 +13,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "mp3-tag-editor",
+        "title": "MP3 Tag Editor",
         "width": 1024,
         "height": 768
       }

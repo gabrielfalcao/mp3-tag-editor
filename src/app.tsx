@@ -30,14 +30,21 @@ interface CommandError {
 function App() {
   const [file, setFile] = useState("");
   const [info, setInfo] = useState("");
+  const [coverImage, setCoverImage] = useState("");
   const [events, setEvents] = useState("");
   const [enableEvents, setEnableEvents] = useState(true);
   const receivedEvents = {};
   async function openFile() {
     await invoke<string>("open_file");
   }
+  async function openCoverFile() {
+    await invoke<string>("open_cover_file");
+  }
   async function saveFile() {
-    await invoke<string>("save_file", { file });
+    if (!info?.title) {
+      throw new Error(`no mp3 info loaded`);
+    }
+    await invoke<string>("save_file", { info });
   }
   async function getInfo(): MP3Info {
     await invoke<string>("get_info");
@@ -50,6 +57,11 @@ function App() {
       }
       console.log(event.payload);
     });
+    await listen<string>("cover-selected", (event) => {
+      /* setEvents({ ...(receivedEvents || {}), ...{ [event.event]: event.id } }); */
+      setCoverImage(event.payload)
+      console.log({event});
+    });
   }
   useEffect(() => {
     if (enableEvents) {
@@ -57,7 +69,7 @@ function App() {
         setEnableEvents(false);
       });
     }
-  }, setEnableEvents);
+  }, [setEnableEvents]);
   return (
     <Container>
       <Row>
@@ -89,6 +101,17 @@ function App() {
             src={info?.cover_base64}
             thumbnail
           />
+          <Button
+            variant={info?.cover ? "danger" : "success"}
+            onClick={(e) => {
+              e.preventDefault();
+              openCoverFile();
+            }}
+            type="button"
+          >
+            {info?.cover ? "Change" : "Set Cover"} Image
+          </Button>
+
         </Col>
       </Row>
       <Row>

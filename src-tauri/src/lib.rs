@@ -1,10 +1,10 @@
 #![allow(unused)]
 #[doc(hidden)] pub mod errors;
 #[doc(inline)] pub use errors::{Error, Result};
+use iocore::Path;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, EventTarget, Manager, ipc::Channel, tray::TrayIconBuilder};
 use tauri_plugin_dialog::DialogExt;
-use iocore::Path;
 
 #[doc(hidden)] pub mod mp3_loader;
 #[doc(inline)] pub use mp3_loader::{MP3Info, set_cover};
@@ -17,14 +17,47 @@ fn open_file(app: AppHandle) -> Result<()> {
                 let path = Path::from(file_path.expect("filepath").to_string());
                 let tags = MP3Info::load(&path).unwrap();
                 app.emit("file-selected", &tags).unwrap();
-                println!("{path}");
-                println!("{tags:#?}");
+                println!("selected file: {path}");
             }
             None => {
-                eprintln!("no path");
+                eprintln!("no file loaded");
             }
         },
     );
+    Ok(())
+}
+#[tauri::command(rename_all = "snake_case")]
+fn open_cover_file(app: AppHandle) -> Result<()> {
+    app.dialog().file().add_filter("Image Files", &["png", "jpg", "jpeg"]).pick_file(
+        move |file_path| match file_path {
+            Some(ref path) => {
+                let path = Path::from(file_path.expect("filepath").to_string());
+                let data = path.read_bytes().unwrap();
+                let mime_type = if let Ok(guessed) = image::guess_format(&data) {
+                    guessed.to_mime_type()
+                } else {
+                    log::error!("could not guess mime type of cover picture");
+                    "unknown"
+                }
+                .to_string();
+
+                let mut tags = MP3Info::load(&path).unwrap();
+                tags.set_cover(&path);
+                app.emit("cover-selected", &tags).unwrap();
+                println!("selected cover file: {path}");
+            }
+            None => {
+                eprintln!("no cover file loaded");
+            }
+        },
+    );
+    Ok(())
+}
+#[tauri::command(rename_all = "snake_case")]
+fn save_file(app: AppHandle, info: MP3Info) -> Result<()> {
+    let path = Path::from(&info.path);
+    info.clone().set_tags(&path)?;
+    println!("file saved in {path}");
     Ok(())
 }
 
@@ -38,7 +71,7 @@ pub fn run() {
             Ok(())
         })
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![open_file])
+        .invoke_handler(tauri::generate_handler![open_file, save_file, open_cover_file])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

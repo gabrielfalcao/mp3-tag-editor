@@ -34,6 +34,51 @@ pub struct MP3Info {
     pub cover_description: Option<String>,
 }
 impl MP3Info {
+    pub fn set_cover(&mut self, cover_path: &Path) -> Result<String> {
+        let cover_bytes = cover_path.read_bytes().map_err(|e| Error::IOError(e.to_string()))?;
+        let reader = ImageReader::open(&cover_path.to_path_buf())
+            .unwrap()
+            .with_guessed_format()
+            .map_err(|e| Error::RuntimeError(e.to_string()))?;
+        let mime_type = match reader.format() {
+            Some(mime) => mime.to_mime_type(),
+            None => {
+                return Err(Error::RuntimeError(format!(
+                    "cannot detect image format of image at {path}",
+                    path = cover_path,
+                )));
+            }
+        };
+        let b64 = STANDARD.encode(&cover_bytes);
+        let blob = format!("data:{mime_type};base64,{}", b64);
+        self.cover_base64 = Some(blob.clone());
+        self.cover = cover_bytes.clone();
+        self.save().map_err(|e| Error::RuntimeError(e.to_string()))?;
+        Ok(blob)
+    }
+    pub fn save(&self) -> Result<()> {
+        let path = Path::from(&self.path);
+        let mut tag = Tag::read_from_path(&path).unwrap_or_else(|e| Tag::new());
+        let picture = tag
+            .pictures()
+            .find(|pic| pic.picture_type == PictureType::CoverFront)
+            .or_else(|| tag.pictures().next());
+
+        let cover_bytes = if let Some(pic) = picture { pic.data.to_vec() } else { Vec::new() };
+
+        let cover_path = if cover_bytes.len() > 0 {
+            let mut hasher = Sha3_256::new();
+            hasher.update(&cover_bytes);
+            let hash = hasher.finalize();
+            let cover_path = Path::tmp_file();
+            cover_path.write(&cover_bytes).map_err(|e| {
+                Error::RuntimeError(format!("failed to write cover data to {cover_path}"))
+            })?;
+        };
+        tag.write_to_path(&path, id3::Version::Id3v24)
+            .map_err(|e| Error::Id3Error(e.to_string()))?;
+        Ok(())
+    }
     pub fn load(path: &Path) -> Result<MP3Info> {
         let mut tag = Tag::read_from_path(&path).unwrap_or_else(|e| Tag::new());
         let artist = tag.artist().map(|s| s.to_string()).unwrap_or_default();
@@ -89,7 +134,7 @@ impl MP3Info {
             cover_description: None,
         })
     }
-    pub fn set_tags(&self, path: Path) -> Result<Path> {
+    pub fn set_tags(&self, path: &Path) -> Result<Path> {
         let mut tag = Tag::read_from_path(&path).unwrap_or_else(|e| Tag::new());
         tag.set_album(&self.album);
         tag.set_title(&self.title);
@@ -121,8 +166,8 @@ impl MP3Info {
         }
         // Save the changes back to the MP3 file
         tag.write_to_path(&path, id3::Version::Id3v24)
-            .map_err(|e| Error::Id3Error(e.to_string()));
-        Ok(path)
+            .map_err(|e| Error::Id3Error(e.to_string()))?;
+        Ok(path.clone())
     }
 }
 
