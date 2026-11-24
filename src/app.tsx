@@ -17,7 +17,7 @@ interface MP3Info {
   album: string;
   album_artist: string | null;
   title: string;
-  cover: string | null;
+  cover_base64: string | null;
   cover_description: string | null;
 }
 
@@ -29,7 +29,7 @@ interface CommandError {
 
 function App() {
   const [file, setFile] = useState("");
-  const [info, setInfo] = useState({});
+  const [info, setInfo] = useState("");
   const [events, setEvents] = useState("");
   const [enableEvents, setEnableEvents] = useState(true);
   const receivedEvents = {};
@@ -45,9 +45,11 @@ function App() {
   async function setupListeners() {
     await listen<MP3Info>("file-selected", (event) => {
       /* setEvents({ ...(receivedEvents || {}), ...{ [event.event]: event.id } }); */
-      setInfo(event.payload)
+      if (!info?.title || !info?.artist || !info?.album) {
+          setInfo(event.payload)
+      }
       console.log(event.payload);
-   });
+    });
   }
   useEffect(() => {
     if (enableEvents) {

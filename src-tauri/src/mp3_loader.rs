@@ -25,12 +25,12 @@ use crate::{Error, Result};
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 pub struct MP3Info {
     pub path: String,
+    pub cover: Vec<u8>,
     pub artist: String,
     pub album: String,
     pub album_artist: Option<String>,
     pub title: String,
     pub cover_base64: Option<String>,
-    pub cover: Vec<u8>,
     pub cover_description: Option<String>,
 }
 impl MP3Info {
