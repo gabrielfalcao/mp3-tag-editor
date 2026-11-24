@@ -3,6 +3,7 @@
   "specifiers": {
     "npm:@tauri-apps/api@2": "2.12.5",
     "npm:@tauri-apps/cli@2": "2.12.5",
+    "npm:@tauri-apps/plugin-clipboard-manager@^2.5.0": "2.5.0",
     "npm:@tauri-apps/plugin-opener@2": "2.7.3",
     "npm:@types/react-dom@^19.1.6": "19.3.0_@types+react@19.3.0",
     "npm:@types/react@^19.1.8": "19.3.0",
@@ -278,6 +279,12 @@
         "@tauri-apps/cli-win32-x64-msvc"
       ],
       "bin": true
+    },
+    "@tauri-apps/plugin-clipboard-manager@2.5.0": {
+      "integrity": "sha512-dibUy1nKURYDXRMvjNk4deAbTZ5jPQ8wCE4nolt5xniryWgXQ4sK2GkFXoXlHbRdPzfZptZj95BRLfalA7m/2Q==",
+      "dependencies": [
+        "@tauri-apps/api"
+      ]
     },
     "@tauri-apps/plugin-opener@2.7.3": {
       "integrity": "sha512-Nm+v7vLBCDzYZxrmCJhpMgtPsPsKt5myMs7SMU/aBjPOmAFI1RrHfhMz7t5KlxjMOzRcelyNq1/j0pmC9SmBVA==",
@@ -667,6 +674,7 @@
       "dependencies": [
         "npm:@tauri-apps/api@2",
         "npm:@tauri-apps/cli@2",
+        "npm:@tauri-apps/plugin-clipboard-manager@^2.5.0",
         "npm:@tauri-apps/plugin-opener@2",
         "npm:@types/react-dom@^19.1.6",
         "npm:@types/react@^19.1.8",
