@@ -61,7 +61,8 @@ function App() {
     await listen<string>("cover-selected", (event) => {
       /* setEvents({ ...(receivedEvents || {}), ...{ [event.event]: event.id } }); */
       setCoverImage(event.payload.cover_base64);
-      console.log({ event });
+
+      console.log(`payload: setCoverImage`, { event });
     });
   }
   useEffect(() => {
@@ -119,9 +120,10 @@ function App() {
           </Form>
         </Col>
         <Col md={4}>
-          <Image src={info?.cover_base64} thumbnail />
+          <center>
+          <Image src={coverImage} thumbnail />
           <Button
-            variant={info?.cover ? "danger" : "success"}
+            variant={info?.cover ? "secondary" : "success"}
             onClick={(e) => {
               e.preventDefault();
               openCoverFile();
@@ -130,6 +132,7 @@ function App() {
           >
             {info?.cover ? "Change" : "Set Cover"} Image
           </Button>
+          </center>
         </Col>
       </Row>
       <Row>
