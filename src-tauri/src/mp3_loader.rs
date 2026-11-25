@@ -6,7 +6,6 @@ use std::{
     fs::File,
     io::{BufReader, BufWriter, Cursor},
 };
-
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use icns::{IconFamily, Image};
 use id3::{
@@ -20,7 +19,6 @@ use image::{DynamicImage, GenericImageView, ImageFormat, ImageReader, imageops::
 use iocore::Path;
 use serde::{Deserialize, Serialize};
 use sha3::{Digest, Sha3_256};
-
 use crate::{Error, Result};
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 pub struct MP3Info {
@@ -74,10 +72,6 @@ impl MP3Info {
                 Error::RuntimeError(format!("failed to write cover data to {cover_path}"))
             })?;
         };
-        let picture = tag
-            .pictures()
-            .find(|pic| pic.picture_type == PictureType::CoverFront)
-            .or_else(|| tag.pictures().next());
 
         tag.write_to_path(&path, id3::Version::Id3v24)
             .map_err(|e| Error::Id3Error(e.to_string()))?;

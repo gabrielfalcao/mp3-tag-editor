@@ -39,8 +39,8 @@ function App() {
   async function openCoverFile() {
     await invoke<string>("open_cover_file");
   }
-  async function saveFile() {
-    if (!info?.title) {
+  async function saveFile() : boolean {
+    if (!info?.title || !info.album || !info.artist) {
       throw new Error(`no mp3 info loaded`);
     }
     await invoke<string>("save_file", { info });
@@ -61,6 +61,7 @@ function App() {
     await listen<string>("cover-selected", (event) => {
       /* setEvents({ ...(receivedEvents || {}), ...{ [event.event]: event.id } }); */
       setCoverImage(event.payload.cover_base64);
+      setInfo({ ...event.payload, cover_base64: event.payload.cover_base64 });
 
       console.log(`payload: setCoverImage`, { event });
     });
@@ -121,42 +122,46 @@ function App() {
         </Col>
         <Col md={4}>
           <center>
-          <Image src={coverImage} thumbnail />
-          <Button
-            variant={info?.cover ? "secondary" : "success"}
-            onClick={(e) => {
-              e.preventDefault();
-              openCoverFile();
-            }}
-            type="button"
-          >
-            {info?.cover ? "Change" : "Set Cover"} Image
-          </Button>
+            <Image src={info?.cover_base64} thumbnail />
+            <Button
+              variant={info?.cover_base64?.length > 0 ? "secondary" : "success"}
+              onClick={(e) => {
+                e.preventDefault();
+                openCoverFile();
+              }}
+              type="button"
+            >
+              {info?.cover ? "Change" : "Set Cover"} Image
+            </Button>
           </center>
         </Col>
       </Row>
       <Row>
-        <ButtonGroup aria-label="Actions">
-          <Button
-            variant="warning"
-            onClick={(e) => {
-              e.preventDefault();
-              openFile();
-            }}
-            type="button"
-          >
-            Open File
-          </Button>
-          <Button
-            variant="primary"
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              saveFile();
-            }}
-          >
-            Save
-          </Button>
+        <ButtonGroup>
+          <Col md={8}>
+            <Button
+              variant="warning"
+              onClick={(e) => {
+                e.preventDefault();
+                openFile();
+              }}
+              type="button"
+            >
+              Open File
+            </Button>
+          </Col>
+          <Col md={4}>
+            <Button
+              variant="primary"
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                saveFile();
+              }}
+            >
+              Save
+            </Button>
+          </Col>
         </ButtonGroup>
       </Row>
     </Container>

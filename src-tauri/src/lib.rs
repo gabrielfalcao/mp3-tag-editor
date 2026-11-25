@@ -1,7 +1,6 @@
 #![allow(unused)]
 #[doc(hidden)] pub mod errors;
 use std::sync::mpsc::channel;
-
 #[doc(inline)] pub use errors::{Error, Result};
 use iocore::Path;
 use serde::{Deserialize, Serialize};
@@ -10,7 +9,7 @@ use tauri_plugin_dialog::DialogExt;
 #[doc(hidden)] pub mod mp3_loader;
 #[doc(inline)] pub use mp3_loader::{MP3Info, set_cover};
 #[tauri::command(rename_all = "snake_case")]
-fn open_file(app: AppHandle) -> Result<()> {
+async fn open_file(app: AppHandle) -> Result<()> {
     app.dialog().file().add_filter("MP3 Files", &["mp3"]).pick_file(
         move |file_path| match file_path {
             Some(ref path) => {
@@ -28,13 +27,10 @@ fn open_file(app: AppHandle) -> Result<()> {
 }
 
 #[tauri::command(rename_all = "snake_case")]
-fn open_cover_file(app: AppHandle) -> Result<()> {
+async fn open_cover_file(app: AppHandle) -> Result<()> {
     let (sender, receiver) = channel();
-
-    app.dialog()
-        .file()
-        .add_filter("Image Files", &["png", "jpg", "jpeg"])
-        .pick_file(move |file_path| match file_path {
+    app.dialog().file().add_filter("Image Files", &["png", "jpg", "jpeg"]).pick_file(
+        move |file_path| match file_path {
             Some(ref path) => {
                 let path = Path::from(file_path.expect("filepath").to_string());
                 let data = path.read_bytes().unwrap();
@@ -56,7 +52,8 @@ fn open_cover_file(app: AppHandle) -> Result<()> {
             None => {
                 eprintln!("no cover file loaded");
             }
-        });
+        },
+    );
     match receiver.recv() {
         Ok(error) => return Err(error),
         Err(e) => {
@@ -74,14 +71,18 @@ fn save_file(app: AppHandle, info: MP3Info) -> Result<()> {
     Ok(())
 }
 
+fn open_devtools(app: &mut tauri::App) -> Result<()> {
+    let window = app.get_webview_window("main").unwrap();
+    window.open_devtools();
+    Ok(())
+}
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
-            let window = app.get_webview_window("main").unwrap();
-            window.open_devtools();
-            Ok(())
+            // open_devtools(app)?;
+           Ok(())
         })
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![open_file, save_file, open_cover_file])
