@@ -2,7 +2,7 @@ use std::{fmt::Display, net::AddrParseError};
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error as ThisError;
-#[derive(Debug, ThisError, Serialize, Deserialize)]
+#[derive(Debug, Clone, ThisError, Serialize, Deserialize)]
 pub enum Error {
     #[error("I/O Error {0}")]
     IOError(String),

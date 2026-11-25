@@ -33,6 +33,7 @@ pub struct MP3Info {
     pub cover_base64: Option<String>,
     pub cover_description: Option<String>,
 }
+
 impl MP3Info {
     pub fn set_cover(&mut self, cover_path: &Path) -> Result<String> {
         let cover_bytes = cover_path.read_bytes().map_err(|e| Error::IOError(e.to_string()))?;
@@ -63,9 +64,7 @@ impl MP3Info {
             .pictures()
             .find(|pic| pic.picture_type == PictureType::CoverFront)
             .or_else(|| tag.pictures().next());
-
         let cover_bytes = if let Some(pic) = picture { pic.data.to_vec() } else { Vec::new() };
-
         let cover_path = if cover_bytes.len() > 0 {
             let mut hasher = Sha3_256::new();
             hasher.update(&cover_bytes);
@@ -75,6 +74,11 @@ impl MP3Info {
                 Error::RuntimeError(format!("failed to write cover data to {cover_path}"))
             })?;
         };
+        let picture = tag
+            .pictures()
+            .find(|pic| pic.picture_type == PictureType::CoverFront)
+            .or_else(|| tag.pictures().next());
+
         tag.write_to_path(&path, id3::Version::Id3v24)
             .map_err(|e| Error::Id3Error(e.to_string()))?;
         Ok(())
@@ -90,9 +94,7 @@ impl MP3Info {
             .pictures()
             .find(|pic| pic.picture_type == PictureType::CoverFront)
             .or_else(|| tag.pictures().next());
-
         let cover_bytes = if let Some(pic) = picture { pic.data.to_vec() } else { Vec::new() };
-
         let cover_path = if cover_bytes.len() > 0 {
             let mut hasher = Sha3_256::new();
             hasher.update(&cover_bytes);
@@ -160,7 +162,6 @@ impl MP3Info {
                 description,
                 data: self.cover.to_vec(),
             };
-
             // Add the picture frame to the tag
             tag.add_frame(Frame::with_content("APIC", Content::Picture(picture)));
         }
@@ -174,7 +175,6 @@ impl MP3Info {
 pub fn set_cover(mp3_path: Path, cover_path: Path, description: Option<String>) -> Result<()> {
     // Read an existing tag or create a new one
     let mut tag = Tag::read_from_path(&mp3_path).unwrap_or_else(|_| Tag::new());
-
     let data = cover_path.read_bytes().unwrap();
     let description = description.unwrap_or_else(|| "Cover".to_string());
     let mime_type = if let Ok(guessed) = image::guess_format(&data) {
@@ -190,13 +190,10 @@ pub fn set_cover(mp3_path: Path, cover_path: Path, description: Option<String>) 
         description,
         data,
     };
-
     // Add the picture frame to the tag
     tag.add_frame(Frame::with_content("APIC", Content::Picture(picture)));
-
     // Save the changes back to the MP3 file
     tag.write_to_path(&mp3_path, id3::Version::Id3v24)
         .map_err(|e| Error::Id3Error(e.to_string()))?;
-
     Ok(())
 }

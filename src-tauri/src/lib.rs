@@ -1,14 +1,14 @@
 #![allow(unused)]
 #[doc(hidden)] pub mod errors;
+use std::sync::mpsc::channel;
+
 #[doc(inline)] pub use errors::{Error, Result};
 use iocore::Path;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, EventTarget, Manager, ipc::Channel, tray::TrayIconBuilder};
 use tauri_plugin_dialog::DialogExt;
-
 #[doc(hidden)] pub mod mp3_loader;
 #[doc(inline)] pub use mp3_loader::{MP3Info, set_cover};
-
 #[tauri::command(rename_all = "snake_case")]
 fn open_file(app: AppHandle) -> Result<()> {
     app.dialog().file().add_filter("MP3 Files", &["mp3"]).pick_file(
@@ -26,21 +26,28 @@ fn open_file(app: AppHandle) -> Result<()> {
     );
     Ok(())
 }
+
 #[tauri::command(rename_all = "snake_case")]
 fn open_cover_file(app: AppHandle) -> Result<()> {
-    app.dialog().file().add_filter("Image Files", &["png", "jpg", "jpeg"]).pick_file(
-        move |file_path| match file_path {
+    let (sender, receiver) = channel();
+
+    app.dialog()
+        .file()
+        .add_filter("Image Files", &["png", "jpg", "jpeg"])
+        .pick_file(move |file_path| match file_path {
             Some(ref path) => {
                 let path = Path::from(file_path.expect("filepath").to_string());
                 let data = path.read_bytes().unwrap();
                 let mime_type = if let Ok(guessed) = image::guess_format(&data) {
                     guessed.to_mime_type()
                 } else {
-                    log::error!("could not guess mime type of cover picture");
+                    log::error!("could not guess mime type of cover picture: {path}");
+                    let mime_type_error =
+                        format!("could not guess mime type of cover picture: {path}");
+                    sender.send(Error::RuntimeError(mime_type_error.clone()));
                     "unknown"
                 }
                 .to_string();
-
                 let mut tags = MP3Info::load(&path).unwrap();
                 tags.set_cover(&path);
                 app.emit("cover-selected", &tags).unwrap();
@@ -49,10 +56,16 @@ fn open_cover_file(app: AppHandle) -> Result<()> {
             None => {
                 eprintln!("no cover file loaded");
             }
-        },
-    );
+        });
+    match receiver.recv() {
+        Ok(error) => return Err(error),
+        Err(e) => {
+            log::error!("failed to receive channel data: {e}");
+        }
+    }
     Ok(())
 }
+
 #[tauri::command(rename_all = "snake_case")]
 fn save_file(app: AppHandle, info: MP3Info) -> Result<()> {
     let path = Path::from(&info.path);
