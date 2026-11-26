@@ -39,7 +39,7 @@ function App() {
     await invoke<string>("open_file");
   }
   async function openCoverFile() {
-    await invoke<string>("open_cover_file");
+    await invoke<string>("open_cover_file", {tags: info});
   }
   async function saveFile(): boolean {
     if (!info?.title || !info.album || !info.artist) {
@@ -59,96 +59,100 @@ function App() {
       }
       console.log(event.payload);
     });
-    await listen<string>(
-      "cover-selected",
-      (event) => {
-        /* setEvents({ ...(receivedEvents || {}), ...{ [event.event]: event.id } }); */
-        setCoverImage(event.payload.cover_base64);
-        setInfo({ ...event.payload, cover_base64: event.payload.cover_base64 });
+    await listen<string>("cover-selected", (event) => {
+      /* setEvents({ ...(receivedEvents || {}), ...{ [event.event]: event.id } }); */
+      setCoverImage(event.payload.cover_base64);
+      setInfo({ ...event.payload, cover_base64: event.payload.cover_base64 });
 
-        console.log(`payload: setCoverImage`, { event });
-      },
-    );
+      console.log(`payload: setCoverImage`, { event });
+    });
   }
   useEffect(() => {
     setupListeners().then(() => {
-      console.log(`listeners setup`)
+      console.log(`listeners setup`);
     });
     return () => {};
   }, []);
   return (
     <Container>
-      <Row>
-        <Col>
+    <Row>
+      <Col></Col>
+    </Row>
+    <Row>
+    <Col md={8}>
+      <Form>
+        <Form.Group className="mb-3" controlId="title-name">
+          <Form.Label>Location</Form.Label>
+          <Form.Control
+            type="text"
+            size="sm"
+            plaintext
+            readOnly
+            defaultValue={info?.path}
+          />
+        </Form.Group>
+        <Form.Group className="mb-3" controlId="title-name">
+          <Form.Label>Filename</Form.Label>
+          <Form.Control
+            type="text"
+            size="sm"
+            plaintext
+            readOnly
+            defaultValue={info?.filename}
+          />
+        </Form.Group>
 
-        </Col>
-      </Row>
-      <Row>
-        <Col md={8}>
-          <Form>
-            <Form.Group className="mb-3" controlId="title-name">
-              <Form.Label>Location</Form.Label>
-              <Form.Control
-                type="text"
-                size="sm"
-                plaintext
-                value={info?.location}
-              />
-            </Form.Group>
-            <Form.Group className="mb-3" controlId="title-name">
-              <Form.Label>Filename</Form.Label>
-              <Form.Control
-                type="text"
-                size="sm"
-                plaintext
-                value={info?.filename}
-              />
-            </Form.Group>
+        <Form.Group className="mb-3" controlId="title-name">
+          <Form.Label>Title</Form.Label>
+          <Form.Control
+            type="text"
+            size="sm"
+            placeholder="Unknown Title"
+            defaultValue={info?.title}
+          />
+        </Form.Group>
 
-            <Form.Group className="mb-3" controlId="title-name">
-              <Form.Label>Title</Form.Label>
-              <Form.Control
-                type="text"
-                size="sm"
-                placeholder="Unknown Title"
-                value={info?.title}
-              />
-            </Form.Group>
+        <Form.Group className="mb-3" controlId="artist-name">
+          <Form.Label>Artist</Form.Label>
+          <Form.Control
+            type="text"
+            size="sm"
+            placeholder="Unknown Artist"
+            defaultValue={info?.artist}
+          />
+        </Form.Group>
 
-            <Form.Group className="mb-3" controlId="artist-name">
-              <Form.Label>Artist</Form.Label>
-              <Form.Control
-                type="text"
-                size="sm"
-                placeholder="Unknown Artist"
-                value={info?.artist}
-              />
-            </Form.Group>
+        <Form.Group className="mb-3" controlId="album-name">
+          <Form.Label>Album</Form.Label>
+          <Form.Control
+            type="text"
+            size="sm"
+            placeholder="Unknown Album"
+            defaultValue={info?.album}
+          />
+        </Form.Group>
 
-            <Form.Group className="mb-3" controlId="album-name">
-              <Form.Label>Album</Form.Label>
-              <Form.Control
-                type="text"
-                size="sm"
-                placeholder="Unknown Album"
-                value={info?.album}
-              />
-            </Form.Group>
-
-            <Form.Group className="mb-3" controlId="album-artist-name">
-              <Form.Label>Album Artist</Form.Label>
-              <Form.Control
-                type="text"
-                size="sm"
-                placeholder="Unknown Album Artist"
-                value={info?.album_artist}
-              />
-            </Form.Group>
-          </Form>
-        </Col>
-        <Col md={4}>
-          <center>
-            <Image src={info?.cover_base64} thumbnail />
+        <Form.Group className="mb-3" controlId="album-artist-name">
+          <Form.Label>Album Artist</Form.Label>
+          <Form.Control
+            type="text"
+            size="sm"
+            placeholder="Unknown Album Artist"
+            defaultValue={info?.album_artist}
+          />
+        </Form.Group>
+      </Form>
+    </Col>
+    <Col md={4}>
+    <center>
+    <Image
+    src={info?.cover_base64}
+    thumbnail
+    onClick={(e) => {
+                e.preventDefault();
+                openCoverFile();
+              }}
+            />
             <Button
               variant={info?.cover_base64?.length > 0 ? "secondary" : "success"}
               onClick={(e) => {

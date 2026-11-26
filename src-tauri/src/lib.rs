@@ -27,7 +27,7 @@ async fn open_file(app: AppHandle) -> Result<()> {
 }
 
 #[tauri::command(rename_all = "snake_case")]
-async fn open_cover_file(app: AppHandle) -> Result<()> {
+async fn open_cover_file(app: AppHandle, mut tags: MP3Info) -> Result<()> {
     let (sender, receiver) = channel();
     app.dialog().file().add_filter("Image Files", &["png", "jpg", "jpeg"]).pick_file(
         move |file_path| match file_path {
@@ -43,7 +43,6 @@ async fn open_cover_file(app: AppHandle) -> Result<()> {
                     "unknown"
                 }
                 .to_string();
-                let mut tags = MP3Info::load(&path).unwrap();
                 tags.set_cover(&path);
                 app.emit("cover-selected", &tags).unwrap();
                 println!("selected cover file: {path}");
