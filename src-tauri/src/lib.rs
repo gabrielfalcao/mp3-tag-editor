@@ -38,8 +38,7 @@ async fn open_cover_file(app: AppHandle) -> Result<()> {
                     guessed.to_mime_type()
                 } else {
                     log::error!("could not guess mime type of cover picture: {path}");
-                    let mime_type_error =
-                        format!("could not guess mime type of cover picture: {path}");
+                    let mime_type_error = format!("could not guess mime type of cover picture: {path}");
                     sender.send(Error::RuntimeError(mime_type_error.clone()));
                     "unknown"
                 }

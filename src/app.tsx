@@ -13,6 +13,8 @@ import ButtonGroup from "react-bootstrap/ButtonGroup";
 
 interface MP3Info {
   path: string;
+  location: string;
+  filename: string;
   artist: string;
   album: string;
   album_artist: string | null;
@@ -49,15 +51,15 @@ function App() {
     await invoke<string>("get_info");
   }
 
-  async function setupListeners(): Array<() => {}> {
-    const listen_mp3_info = await listen<MP3Info>("file-selected", (event) => {
+  async function setupListeners() {
+    await listen<MP3Info>("file-selected", (event) => {
       /* setEvents({ ...(receivedEvents || {}), ...{ [event.event]: event.id } }); */
       if (!info?.title || !info?.artist || !info?.album) {
         setInfo(event.payload);
       }
       console.log(event.payload);
     });
-    const listen_cover_selected = await listen<string>(
+    await listen<string>(
       "cover-selected",
       (event) => {
         /* setEvents({ ...(receivedEvents || {}), ...{ [event.event]: event.id } }); */
@@ -67,26 +69,47 @@ function App() {
         console.log(`payload: setCoverImage`, { event });
       },
     );
-    return [listen_mp3_info, listen_cover_selected];
   }
   useEffect(() => {
-    setupListeners().then((unlisten) => {
-      for (const off of unlisten) {
-        off();
-      }
+    setupListeners().then(() => {
+      console.log(`listeners setup`)
     });
-
     return () => {};
   }, []);
   return (
     <Container>
       <Row>
+        <Col>
+
+        </Col>
+      </Row>
+      <Row>
         <Col md={8}>
           <Form>
+            <Form.Group className="mb-3" controlId="title-name">
+              <Form.Label>Location</Form.Label>
+              <Form.Control
+                type="text"
+                size="sm"
+                plaintext
+                value={info?.location}
+              />
+            </Form.Group>
+            <Form.Group className="mb-3" controlId="title-name">
+              <Form.Label>Filename</Form.Label>
+              <Form.Control
+                type="text"
+                size="sm"
+                plaintext
+                value={info?.filename}
+              />
+            </Form.Group>
+
             <Form.Group className="mb-3" controlId="title-name">
               <Form.Label>Title</Form.Label>
               <Form.Control
                 type="text"
+                size="sm"
                 placeholder="Unknown Title"
                 value={info?.title}
               />
@@ -96,6 +119,7 @@ function App() {
               <Form.Label>Artist</Form.Label>
               <Form.Control
                 type="text"
+                size="sm"
                 placeholder="Unknown Artist"
                 value={info?.artist}
               />
@@ -105,6 +129,7 @@ function App() {
               <Form.Label>Album</Form.Label>
               <Form.Control
                 type="text"
+                size="sm"
                 placeholder="Unknown Album"
                 value={info?.album}
               />
@@ -114,6 +139,7 @@ function App() {
               <Form.Label>Album Artist</Form.Label>
               <Form.Control
                 type="text"
+                size="sm"
                 placeholder="Unknown Album Artist"
                 value={info?.album_artist}
               />

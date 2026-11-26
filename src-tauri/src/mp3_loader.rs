@@ -22,7 +22,9 @@ use sha3::{Digest, Sha3_256};
 use crate::{Error, Result};
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 pub struct MP3Info {
+    pub location: String,
     pub path: String,
+    pub filename: String,
     pub cover: Vec<u8>,
     pub artist: String,
     pub album: String,
@@ -80,6 +82,8 @@ impl MP3Info {
     pub fn load(path: &Path) -> Result<MP3Info> {
         let mut tag = Tag::read_from_path(&path).unwrap_or_else(|e| Tag::new());
         let artist = tag.artist().map(|s| s.to_string()).unwrap_or_default();
+        let location = path.parent().unwrap().to_string();
+        let filename = path.name();
         let album = tag.album().map(|s| s.to_string()).unwrap_or_default();
         let album_artist = tag.album_artist().map(|s| s.to_string());
         let title = tag.title().map(|s| s.to_string()).unwrap_or_default();
@@ -121,6 +125,8 @@ impl MP3Info {
         };
         Ok(MP3Info {
             path: path.to_string(),
+            location,
+            filename,
             artist,
             album,
             album_artist,
