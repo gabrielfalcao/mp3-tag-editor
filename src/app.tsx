@@ -39,7 +39,7 @@ function App() {
   async function openCoverFile() {
     await invoke<string>("open_cover_file");
   }
-  async function saveFile() : boolean {
+  async function saveFile(): boolean {
     if (!info?.title || !info.album || !info.artist) {
       throw new Error(`no mp3 info loaded`);
     }
@@ -48,36 +48,36 @@ function App() {
   async function getInfo(): MP3Info {
     await invoke<string>("get_info");
   }
-  let unlisten;
 
-  async function setupListeners() {
-    unlisten = await listen<MP3Info>("file-selected", (event) => {
+  async function setupListeners(): Array<() => {}> {
+    const listen_mp3_info = await listen<MP3Info>("file-selected", (event) => {
       /* setEvents({ ...(receivedEvents || {}), ...{ [event.event]: event.id } }); */
       if (!info?.title || !info?.artist || !info?.album) {
         setInfo(event.payload);
       }
       console.log(event.payload);
     });
-    await listen<string>("cover-selected", (event) => {
-      /* setEvents({ ...(receivedEvents || {}), ...{ [event.event]: event.id } }); */
-      setCoverImage(event.payload.cover_base64);
-      setInfo({ ...event.payload, cover_base64: event.payload.cover_base64 });
+    const listen_cover_selected = await listen<string>(
+      "cover-selected",
+      (event) => {
+        /* setEvents({ ...(receivedEvents || {}), ...{ [event.event]: event.id } }); */
+        setCoverImage(event.payload.cover_base64);
+        setInfo({ ...event.payload, cover_base64: event.payload.cover_base64 });
 
-      console.log(`payload: setCoverImage`, { event });
-    });
+        console.log(`payload: setCoverImage`, { event });
+      },
+    );
+    return [listen_mp3_info, listen_cover_selected];
   }
   useEffect(() => {
-    if (enableEvents) {
-      setupListeners().then(() => {
-        setEnableEvents(false);
-      });
-    }
-    return () => {
-      if (unlisten) {
-        unlisten();
+    setupListeners().then((unlisten) => {
+      for (const off of unlisten) {
+        off();
       }
-    };
-  }, [setEnableEvents]);
+    });
+
+    return () => {};
+  }, []);
   return (
     <Container>
       <Row>
