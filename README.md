@@ -1,4 +1,5 @@
 # Simple MP3 ID3 Tags Editor
+<img width="256" height="256" alt="128x128@2x" src="https://github.com/user-attachments/assets/36c3e62c-5fc4-4012-83d8-59d4dc505db6" />
 
 
 ## Contributing/Hacking
