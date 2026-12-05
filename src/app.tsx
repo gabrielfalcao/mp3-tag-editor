@@ -30,7 +30,7 @@ interface CommandError {
 
 function App() {
   const [file, setFile] = useState("");
-  const [info, setInfo] = useState("");
+  const [info, setInfo] = useState<MP3Info>(null);
   const [coverImage, setCoverImage] = useState("");
   const [events, setEvents] = useState("");
   const [enableEvents, setEnableEvents] = useState(true);
@@ -41,13 +41,13 @@ function App() {
   async function openCoverFile() {
     await invoke<string>("open_cover_file", { tags: info });
   }
-  async function saveFile(): boolean {
+  async function saveFile()  {
     if (!info?.title || !info.album || !info.artist) {
       throw new Error(`no mp3 info loaded`);
     }
     await invoke<string>("save_file", { info });
   }
-  async function getInfo(): MP3Info {
+  async function getInfo() {
     await invoke<string>("get_info");
   }
 
@@ -66,8 +66,8 @@ function App() {
       console.log({ event });
       setInfo({
         ...info,
-        ...event.payload,
-        cover_base64: event.payload.cover_base64,
+        ...event?.payload ?? {},
+        cover_base64: event?.payload?.cover_base64 || "",
       });
 
       console.log(`payload: setCoverImage`, { event });
@@ -169,7 +169,7 @@ function App() {
                 }}
                 type="button"
               >
-                {info?.cover ? "Change" : "Set Cover"} Image
+                {info?.cover_base64 ? "Change" : "Set Cover"} Image
               </Button>
             </center>
           </Col>
