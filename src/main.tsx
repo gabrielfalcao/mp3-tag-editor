@@ -1,7 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./app";
-// import 'bootswatch/dist/brite/bootstrap.min.css'
+import 'bootswatch/dist/brite/bootstrap.min.css'
 
 // import 'bootswatch/dist/cerulean/bootstrap.min.css'
 
@@ -11,7 +11,7 @@ import App from "./app";
 
 // import 'bootswatch/dist/darkly/bootstrap.min.css'
 
-// import 'bootswatch/dist/flatly/bootstrap.min.css'
+//import 'bootswatch/dist/flatly/bootstrap.min.css'
 
 // import 'bootswatch/dist/journal/bootstrap.min.css'
 
@@ -19,7 +19,7 @@ import App from "./app";
 
 // import 'bootswatch/dist/lumen/bootstrap.min.css'
 
-import 'bootswatch/dist/lux/bootstrap.min.css'
+// import 'bootswatch/dist/lux/bootstrap.min.css'
 
 // import 'bootswatch/dist/materia/bootstrap.min.css'
 
