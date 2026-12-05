@@ -14,3 +14,9 @@
 ```shell
 cargo tauri build
 ```
+
+
+
+
+https://github.com/user-attachments/assets/efed607c-9ee9-4240-b631-29a38647a53f
+
