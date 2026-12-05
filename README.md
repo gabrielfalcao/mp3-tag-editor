@@ -15,6 +15,9 @@
 cargo tauri build
 ```
 
+## Screenshot
+
+<img width="1024" height="768" alt="display" src="https://github.com/user-attachments/assets/97648816-e656-4e71-b2eb-04d20d326d62" />
 
 
 
