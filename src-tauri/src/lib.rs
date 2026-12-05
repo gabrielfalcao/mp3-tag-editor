@@ -1,6 +1,7 @@
 #![allow(unused)]
 #[doc(hidden)] pub mod errors;
 use std::sync::mpsc::channel;
+
 #[doc(inline)] pub use errors::{Error, Result};
 use iocore::Path;
 use serde::{Deserialize, Serialize};
@@ -38,7 +39,8 @@ async fn open_cover_file(app: AppHandle, mut tags: MP3Info) -> Result<()> {
                     guessed.to_mime_type()
                 } else {
                     log::error!("could not guess mime type of cover picture: {path}");
-                    let mime_type_error = format!("could not guess mime type of cover picture: {path}");
+                    let mime_type_error =
+                        format!("could not guess mime type of cover picture: {path}");
                     sender.send(Error::RuntimeError(mime_type_error.clone()));
                     "unknown"
                 }
@@ -70,8 +72,10 @@ fn save_file(app: AppHandle, info: MP3Info) -> Result<()> {
 }
 
 fn open_devtools(app: &mut tauri::App) -> Result<()> {
-    let window = app.get_webview_window("main").unwrap();
-    window.open_devtools();
+    if cfg!(dev) {
+        let window = app.get_webview_window("main").unwrap();
+        window.open_devtools();
+    }
     Ok(())
 }
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -80,7 +84,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             // open_devtools(app)?;
-           Ok(())
+            Ok(())
         })
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![open_file, save_file, open_cover_file])

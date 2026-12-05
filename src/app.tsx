@@ -41,14 +41,14 @@ function App() {
   async function openCoverFile() {
     await invoke<string>("open_cover_file", { tags: info });
   }
-  async function saveFile()  {
+  async function saveFile() {
     if (!info?.title || !info.album || !info.artist) {
       throw new Error(`no mp3 info loaded`);
     }
     await invoke<string>("save_file", { info });
   }
   async function getInfo() {
-    await invoke<string>("get_info");
+    await invoke<MP3Info>("get_info");
   }
 
   async function setupListeners() {
@@ -60,13 +60,15 @@ function App() {
       }
       console.log(event.payload);
     });
-    await listen<string>("cover-selected", (event) => {
+    await listen<MP3Info>("cover-selected", (event) => {
       /* setEvents({ ...(receivedEvents || {}), ...{ [event.event]: event.id } }); */
-      setCoverImage(event.payload.cover_base64);
-      console.log({ event });
+      if (typeof event?.payload !== "string") {
+        setCoverImage(event?.payload?.cover_base64);
+        console.log({ event });
+      }
       setInfo({
         ...info,
-        ...event?.payload ?? {},
+        ...(event?.payload ?? {}),
         cover_base64: event?.payload?.cover_base64 || "",
       });
 

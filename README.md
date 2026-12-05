@@ -1,7 +1,16 @@
-# Tauri + React + Typescript
+# Simple MP3 ID3 Tags Editor
 
-This template should help get you started developing with Tauri, React and Typescript in Vite.
 
-## Recommended IDE Setup
+## Contributing/Hacking
 
-- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
+1. Install tauri [v2](https://tauri.app/)
+
+
+2. Run `cargo tauri dev`
+
+
+## Bundles
+
+```shell
+cargo tauri build
+```
