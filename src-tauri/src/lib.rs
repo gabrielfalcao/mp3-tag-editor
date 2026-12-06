@@ -71,13 +71,13 @@ fn save_file(app: AppHandle, info: MP3Info) -> Result<()> {
     Ok(())
 }
 
-fn open_devtools(app: &mut tauri::App) -> Result<()> {
-    if cfg!(dev) {
-        let window = app.get_webview_window("main").unwrap();
-        window.open_devtools();
-    }
-    Ok(())
-}
+// fn open_devtools(app: &mut tauri::App) -> Result<()> {
+//     if cfg!(dev) {
+//         let window = app.get_webview_window("main").unwrap();
+//         window.open_devtools();
+//     }
+//     Ok(())
+// }
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
