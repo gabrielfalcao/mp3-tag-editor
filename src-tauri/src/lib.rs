@@ -66,7 +66,7 @@ async fn open_cover_file(app: AppHandle, mut tags: MP3Info) -> Result<()> {
 #[tauri::command(rename_all = "snake_case")]
 fn save_file(app: AppHandle, info: MP3Info) -> Result<()> {
     let path = Path::from(&info.path);
-    info.clone().set_tags(&path)?;
+    info.save()?;
     println!("file saved in {path}");
     Ok(())
 }

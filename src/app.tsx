@@ -46,6 +46,7 @@ function App() {
       throw new Error(`no mp3 info loaded`);
     }
     await invoke<string>("save_file", { info });
+    console.log({info})
   }
   async function getInfo() {
     await invoke<MP3Info>("get_info");
