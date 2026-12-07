@@ -6,6 +6,7 @@ use std::{
     fs::File,
     io::{BufReader, BufWriter, Cursor},
 };
+
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use icns::{IconFamily, Image};
 use id3::{
@@ -19,6 +20,7 @@ use image::{DynamicImage, GenericImageView, ImageFormat, ImageReader, imageops::
 use iocore::Path;
 use serde::{Deserialize, Serialize};
 use sha3::{Digest, Sha3_256};
+
 use crate::{Error, Result};
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 pub struct MP3Info {

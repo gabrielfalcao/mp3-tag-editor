@@ -65,12 +65,14 @@ async fn open_cover_file(app: AppHandle, mut tags: MP3Info) -> Result<()> {
 
 #[tauri::command(rename_all = "snake_case")]
 fn save_file(app: AppHandle, info: MP3Info) -> Result<()> {
+    dbg!(&info.title);
+    dbg!(&info.artist);
+    dbg!(&info.album);
     let path = Path::from(&info.path);
     info.save()?;
     println!("file saved in {path}");
     Ok(())
 }
-
 // fn open_devtools(app: &mut tauri::App) -> Result<()> {
 //     if cfg!(dev) {
 //         let window = app.get_webview_window("main").unwrap();
@@ -78,6 +80,7 @@ fn save_file(app: AppHandle, info: MP3Info) -> Result<()> {
 //     }
 //     Ok(())
 // }
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()

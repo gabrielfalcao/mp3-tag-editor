@@ -10,7 +10,7 @@ import Col from "react-bootstrap/Col";
 import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
 import ButtonGroup from "react-bootstrap/ButtonGroup";
-import logo from './logo.png'
+import logo from "./logo.png";
 interface MP3Info {
   path: string;
   location: string;
@@ -46,7 +46,7 @@ function App() {
       throw new Error(`no mp3 info loaded`);
     }
     await invoke<string>("save_file", { info });
-    console.log({info})
+    console.log({ info });
   }
   async function getInfo() {
     await invoke<MP3Info>("get_info");
@@ -57,8 +57,8 @@ function App() {
       /* setEvents({ ...(receivedEvents || {}), ...{ [event.event]: event.id } }); */
       if (!info?.title || !info?.artist || !info?.album) {
         console.log({ event });
-        setInfo(event.payload);
       }
+      setInfo(event.payload);
       console.log(event.payload);
     });
     await listen<MP3Info>("cover-selected", (event) => {
@@ -70,7 +70,7 @@ function App() {
       setInfo({
         ...info,
         ...(event?.payload ?? {}),
-        cover_base64: event?.payload?.cover_base64 || "",
+        cover_base64: event?.payload?.cover_base64 || info.cover_base64,
       });
 
       console.log(`payload: setCoverImage`, { event });
@@ -89,32 +89,37 @@ function App() {
     <Container>
       <Row>
         <Col md={4}>
-          <Image  src={logo} width="150" height="150" />
-          <br />
-          <ButtonGroup>
-            <Button
-              variant="warning"
-              onClick={(e) => {
-                e.preventDefault();
-                openFile();
-              }}
-              type="button"
-            >
-              Open File
-            </Button>
-          <Button
-            variant="primary"
-            type="button"
-            disabled={noInfoSet}
+          <Row>
+            <Col>
+              <Image src={logo} width="150" height="150" />
+            </Col>
+            <Col>
+              <ButtonGroup>
+                <Button
+                  variant="warning"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    openFile();
+                  }}
+                  type="button"
+                >
+                  Open File
+                </Button>
+                <Button
+                  variant="primary"
+                  type="button"
+                  disabled={noInfoSet}
 
-            onClick={(e) => {
-              e.preventDefault();
-              saveFile();
-            }}
-          >
-            Save
-          </Button>
-          </ButtonGroup>
+                  onClick={(e) => {
+                    e.preventDefault();
+                    saveFile();
+                  }}
+                >
+                  Save
+                </Button>
+              </ButtonGroup>
+            </Col>
+          </Row>
         </Col>
         <Col md={8}>
           <Form>
@@ -150,6 +155,9 @@ function App() {
                     disabled={noInfoSet}
                     placeholder="Unknown Title"
                     defaultValue={info?.title}
+                    onChange={(e) => {
+                      setInfo({ ...info, title: e.target.value });
+                    }}
                   />
                 </Form.Group>
 
@@ -161,6 +169,9 @@ function App() {
                     disabled={noInfoSet}
                     placeholder="Unknown Artist"
                     defaultValue={info?.artist}
+                    onChange={(e) => {
+                      setInfo({ ...info, artist: e.target.value });
+                    }}
                   />
                 </Form.Group>
 
@@ -171,6 +182,9 @@ function App() {
                     size="sm"
                     disabled={noInfoSet}
                     placeholder="Unknown Album"
+                    onChange={(e) => {
+                      setInfo({ ...info, album: e.target.value });
+                    }}
                     defaultValue={info?.album}
                   />
                 </Form.Group>
@@ -183,39 +197,41 @@ function App() {
                     placeholder="Unknown Album Artist"
                     disabled={noInfoSet}
                     defaultValue={info?.album_artist}
+                    onChange={(e) => {
+                      setInfo({ ...info, album_artist: e.target.value });
+                    }}
                   />
                 </Form.Group>
               </Col>
               <Col md={4}>
                 {hasInfo ? (
-                <center>
-                  <Image
-                    src={info?.cover_base64}
-                    thumbnail
-                    onClick={(e) => {
-                      e.preventDefault();
-                      openCoverFile();
-                    }}
-                  />
-                  <Button
-                    disabled={noInfoSet}
-                    variant={
-                    info?.cover_base64?.length > 0 ? "secondary" : "success"
-                    }
-                    onClick={(e) => {
-                      e.preventDefault();
-                      openCoverFile();
-                    }}
-                    type="button"
-                  >
-                    {info?.cover_base64 ? "Change" : "Set Cover"} Image
-                  </Button>
-                </center>
-                ): null}
+                  <center>
+                    <Image
+                      src={info?.cover_base64}
+                      thumbnail
+                      onClick={(e) => {
+                        e.preventDefault();
+                        openCoverFile();
+                      }}
+                    />
+                    <Button
+                      disabled={noInfoSet}
+                      variant={
+                        info?.cover_base64?.length > 0 ? "secondary" : "success"
+                      }
+                      onClick={(e) => {
+                        e.preventDefault();
+                        openCoverFile();
+                      }}
+                      type="button"
+                    >
+                      {info?.cover_base64 ? "Change" : "Set Cover"} Image
+                    </Button>
+                  </center>
+                ) : null}
               </Col>
             </Row>
           </Form>
-
         </Col>
       </Row>
     </Container>
