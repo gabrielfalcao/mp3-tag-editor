@@ -131,7 +131,7 @@ function App() {
                     type="text"
                     size="sm"
                     readOnly
-                    defaultValue={info?.path}
+                    value={info?.path}
                   />
                 </Form.Group>
                 <Form.Group className="mb-3" controlId="title-name">
@@ -140,7 +140,7 @@ function App() {
                     type="text"
                     size="sm"
                     readOnly
-                    defaultValue={info?.filename}
+                    value={info?.filename}
                   />
                 </Form.Group>
               </Col>
@@ -154,7 +154,7 @@ function App() {
                     size="sm"
                     disabled={noInfoSet}
                     placeholder="Unknown Title"
-                    defaultValue={info?.title}
+                    value={info?.title}
                     onChange={(e) => {
                       setInfo({ ...info, title: e.target.value });
                     }}
@@ -168,7 +168,7 @@ function App() {
                     size="sm"
                     disabled={noInfoSet}
                     placeholder="Unknown Artist"
-                    defaultValue={info?.artist}
+                    value={info?.artist}
                     onChange={(e) => {
                       setInfo({ ...info, artist: e.target.value });
                     }}
@@ -185,7 +185,7 @@ function App() {
                     onChange={(e) => {
                       setInfo({ ...info, album: e.target.value });
                     }}
-                    defaultValue={info?.album}
+                    value={info?.album}
                   />
                 </Form.Group>
 
@@ -196,7 +196,7 @@ function App() {
                     size="sm"
                     placeholder="Unknown Album Artist"
                     disabled={noInfoSet}
-                    defaultValue={info?.album_artist}
+                    value={info?.album_artist}
                     onChange={(e) => {
                       setInfo({ ...info, album_artist: e.target.value });
                     }}

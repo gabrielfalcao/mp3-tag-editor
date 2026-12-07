@@ -76,6 +76,29 @@ impl MP3Info {
                 Error::RuntimeError(format!("failed to write cover data to {cover_path}"))
             })?;
         };
+        tag.set_album(&self.album);
+        tag.set_artist(&self.artist);
+        if let Some(album_artist) = &self.album_artist {
+            tag.set_album_artist(album_artist);
+        }
+        tag.set_title(&self.title);
+        let description = format!("Front Cover");
+        let mime_type = if let Ok(guessed) = image::guess_format(&cover_bytes) {
+            guessed.to_mime_type()
+        } else {
+            log::warn!("could not guess mime type, falling back to image/jpeg");
+            "image/jpeg"
+        }
+        .to_string();
+        let picture = Picture {
+            mime_type,
+            picture_type: PictureType::CoverFront, // Front cover type
+            description,
+            data: cover_bytes,
+        };
+
+        // Add the picture frame to the tag
+        tag.add_frame(Frame::with_content("APIC", Content::Picture(picture)));
 
         tag.write_to_path(&path, id3::Version::Id3v24)
             .map_err(|e| Error::Id3Error(e.to_string()))?;

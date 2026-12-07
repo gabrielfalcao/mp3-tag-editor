@@ -30,7 +30,7 @@ async fn open_file(app: AppHandle) -> Result<()> {
 #[tauri::command(rename_all = "snake_case")]
 async fn open_cover_file(app: AppHandle, mut tags: MP3Info) -> Result<()> {
     let (sender, receiver) = channel();
-    app.dialog().file().add_filter("PNG Files", &["png"]).pick_file(
+    app.dialog().file().add_filter("Image Files", &["png", "jpg", "jpeg", "webp"]).pick_file(
         move |file_path| match file_path {
             Some(ref path) => {
                 let path = Path::from(file_path.expect("filepath").to_string());
@@ -70,7 +70,7 @@ fn save_file(app: AppHandle, info: MP3Info) -> Result<()> {
     dbg!(&info.album);
     let path = Path::from(&info.path);
     info.save()?;
-    println!("file saved in {path}");
+    println!("file saved in {path:#?}", path=path.to_string());
     Ok(())
 }
 // fn open_devtools(app: &mut tauri::App) -> Result<()> {
