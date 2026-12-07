@@ -30,8 +30,10 @@ async fn open_file(app: AppHandle) -> Result<()> {
 #[tauri::command(rename_all = "snake_case")]
 async fn open_cover_file(app: AppHandle, mut tags: MP3Info) -> Result<()> {
     let (sender, receiver) = channel();
-    app.dialog().file().add_filter("Image Files", &["png", "jpg", "jpeg", "webp"]).pick_file(
-        move |file_path| match file_path {
+    app.dialog()
+        .file()
+        .add_filter("Image Files", &["png", "jpg", "jpeg", "webp"])
+        .pick_file(move |file_path| match file_path {
             Some(ref path) => {
                 let path = Path::from(file_path.expect("filepath").to_string());
                 let data = path.read_bytes().unwrap();
@@ -52,8 +54,7 @@ async fn open_cover_file(app: AppHandle, mut tags: MP3Info) -> Result<()> {
             None => {
                 eprintln!("no cover file loaded");
             }
-        },
-    );
+        });
     match receiver.recv() {
         Ok(error) => return Err(error),
         Err(e) => {
@@ -70,7 +71,7 @@ fn save_file(app: AppHandle, info: MP3Info) -> Result<()> {
     dbg!(&info.album);
     let path = Path::from(&info.path);
     info.save()?;
-    println!("file saved in {path:#?}", path=path.to_string());
+    println!("file saved in {path:#?}", path = path.to_string());
     Ok(())
 }
 // fn open_devtools(app: &mut tauri::App) -> Result<()> {
@@ -81,8 +82,19 @@ fn save_file(app: AppHandle, info: MP3Info) -> Result<()> {
 //     Ok(())
 // }
 
+#[doc(hidden)] pub mod logging;
+#[doc(inline)]
+pub use logging::{
+    color_for_level,
+    rgb_from_fern_color,
+    setup_logger,
+    style_from_fern_color,
+    timestamp,
+};
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    setup_logger();
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
