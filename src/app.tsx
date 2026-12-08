@@ -46,9 +46,6 @@ function App() {
       throw new Error(`no mp3 info loaded`);
     }
     await invoke<string>("save_file", { info });
-    let cover_base64 = event?.payload?.cover_base64;
-    console.log(`info`, { info });
-    console.log(`cover`, { cover_base64 });
   }
   async function getInfo() {
     await invoke<MP3Info>("get_info");
@@ -60,6 +57,11 @@ function App() {
         console.log({ event });
       }
       setInfo(event.payload);
+      let cover_base64 = info.cover_base64;
+      console.log(`info`, { info });
+      console.log(`cover`, { cover_base64 });
+      console.log(cover_base64);
+
       console.log(`file-selected`, { event });
     });
     await listen<MP3Info>("cover-selected", (event) => {
@@ -75,10 +77,13 @@ function App() {
         if (typeof event?.payload !== "string" && event?.payload) {
           setCoverImage(cover_base64);
         }
-
+        let cover_base64 = info.cover_base64;
+        console.log(`info`, { info });
+        console.log(`cover`, { cover_base64 });
         console.log(`payload`, { payload });
         console.log(`event`, { event });
         console.log(`cover_base64`, { cover_base64 });
+        console.log(cover_base64);
       } else {
         console.log(`undefined cover_base64`, { event });
       }
