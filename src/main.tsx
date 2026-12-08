@@ -18,7 +18,7 @@ import App from "./app";
 
 // import 'bootswatch/dist/litera/bootstrap.min.css'
 
- import 'bootswatch/dist/lumen/bootstrap.min.css'
+// import 'bootswatch/dist/lumen/bootstrap.min.css'
 
 // import 'bootswatch/dist/lux/bootstrap.min.css'
 
@@ -32,9 +32,9 @@ import App from "./app";
 
 // import 'bootswatch/dist/quartz/bootstrap.min.css'
 
-/* import 'bootswatch/dist/sandstone/bootstrap.min.css'
- *  */
-// import "bootswatch/dist/slate/bootstrap.min.css";
+// import 'bootswatch/dist/sandstone/bootstrap.min.css'
+
+ import "bootswatch/dist/slate/bootstrap.min.css";
 
 // import 'bootswatch/dist/simplex/bootstrap.min.css'
 
