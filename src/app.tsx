@@ -27,7 +27,12 @@ interface CommandError {
   kind: "NotFound" | "DatabaseError";
   message: string;
 }
-
+function base64ToBytes(base64Input: string): Uint8Array{
+  const base64Data = base64Input.includes(',')
+                   ? base64Input.split(',')[1]
+                   : base64Input;
+  return Uint8Array.fromBase64(base64Data);
+}
 function App() {
   const [file, setFile] = useState("");
   const [info, setInfo] = useState<MP3Info>(null);
@@ -45,6 +50,7 @@ function App() {
     if (!info?.title || !info.album || !info.artist) {
       throw new Error(`no mp3 info loaded`);
     }
+    info.cover = base64ToBytes(info.cover_base64);
     await invoke<string>("save_file", { info });
   }
   async function getInfo() {
@@ -73,6 +79,7 @@ function App() {
         setInfo({
           ...info,
           ...(payload ?? {}),
+          cover: base64ToBytes(cover_base64),
           cover_base64,
         });
         if (typeof event?.payload !== "string" && event?.payload) {
