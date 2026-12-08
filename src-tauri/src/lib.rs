@@ -1,8 +1,8 @@
 #![allow(unused)]
 #[doc(hidden)] pub mod errors;
 use std::sync::mpsc::channel;
-use base64::prelude::*;
 
+use base64::prelude::*;
 #[doc(inline)] pub use errors::{Error, Result};
 use iocore::Path;
 use serde::{Deserialize, Serialize};
@@ -71,12 +71,14 @@ fn save_file(app: AppHandle, mut info: MP3Info) -> Result<()> {
     dbg!(&info.artist);
     dbg!(&info.album);
     let cover_base64_parts = if let Some(cover_base64) = &info.cover_base64 {
-        cover_base64.split(",").map(|s|s.to_string()).collect::<Vec<String>>()
+        cover_base64.split(",").map(|s| s.to_string()).collect::<Vec<String>>()
     } else {
         Vec::<String>::new()
     };
     let cover_base64 = cover_base64_parts[1].to_string();
-    let color_bytes = BASE64_STANDARD.decode(cover_base64.as_bytes()).map_err(|e|Error::Base64Error(e.to_string()))?;
+    let color_bytes = BASE64_STANDARD
+        .decode(cover_base64.as_bytes())
+        .map_err(|e| Error::Base64Error(e.to_string()))?;
     info.cover = color_bytes.to_vec();
     let path = Path::from(&info.path);
     info.save()?;

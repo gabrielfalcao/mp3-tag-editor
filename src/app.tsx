@@ -18,6 +18,7 @@ interface MP3Info {
   artist: string;
   album: string;
   album_artist: string | null;
+  cover: Uint8Array;
   title: string;
   cover_base64: string | null;
   cover_description: string | null;
