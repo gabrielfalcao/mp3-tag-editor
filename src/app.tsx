@@ -11,6 +11,9 @@ import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
 import ButtonGroup from "react-bootstrap/ButtonGroup";
 import logo from "./logo.png";
+import { TrayIcon } from "@tauri-apps/api/tray";
+import TempAlert from "./alert";
+
 interface MP3Info {
   path: string;
   location: string;
@@ -35,6 +38,7 @@ function base64ToBytes(base64Input: string): Uint8Array {
   return Uint8Array.fromBase64(base64Data);
 }
 function App() {
+  const [showAlert, setShowAlert] = useState(false);
   const [file, setFile] = useState("");
   const [info, setInfo] = useState<MP3Info>(null);
   const [coverImage, setCoverImage] = useState("");
@@ -58,25 +62,29 @@ function App() {
   async function getInfo() {
     await invoke<MP3Info>("get_info");
   }
-
+  TrayIcon.new({ tooltip: "awesome tray tooltip" }).then((tray) => {
+    tray.setTooltip("MP3 ID3 Tag Editor").then(() => {
+      console.log(`tray setup`);
+    });
+  });
   async function setupListeners() {
     await listen<MP3Info>("file-selected", (event) => {
+      console.log(`file-selected`, { event });
       if (!info?.title || !info?.artist || !info?.album) {
         console.log({ event });
       }
       setInfo(event.payload);
       let cover_base64 = info?.cover_base64 ?? event?.payload?.cover_base64;
-      console.log(`info`, { info });
-      console.log(`cover`, { cover_base64 });
-      console.log(cover_base64);
-
-      console.log(`file-selected`, { event });
+    });
+    await listen<MP3Info>("file-saved", (event) => {
+      console.log(`file-saved`, { event });
+      setShowAlert(true);
     });
     await listen<MP3Info>("cover-selected", (event) => {
       console.log(`cover-selected`, { event });
       let payload = event?.payload;
-      console.log(cover_base64);
       let cover_base64 = payload?.cover_base64 ?? info.cover_base64;
+      console.log(cover_base64);
       if (cover_base64) {
         setInfo({
           ...info,
@@ -110,6 +118,8 @@ function App() {
   console.log({ info });
   return (
     <Container>
+      {showAlert ? <TempAlert /> : null}
+
       <Row>
         <Col md={4}>
           <center>

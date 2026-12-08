@@ -70,22 +70,23 @@ fn save_file(app: AppHandle, mut info: MP3Info) -> Result<()> {
     dbg!(&info.title);
     dbg!(&info.artist);
     dbg!(&info.album);
-    let cover_base64_parts = if let Some(cover_base64) = &info.cover_base64 {
-        cover_base64.split(",").map(|s| s.to_string()).collect::<Vec<String>>()
-    } else {
-        Vec::<String>::new()
-    };
-    let cover_base64 = cover_base64_parts[1].to_string();
-    let color_bytes = BASE64_STANDARD
-        .decode(cover_base64.as_bytes())
-        .map_err(|e| Error::Base64Error(e.to_string()))?;
-    info.cover = color_bytes.to_vec();
+    dbg!(&info.cover);
+    dbg!(&info.cover_base64);
+    dbg!(&info.path);
+    // let cover_base64_parts = if let Some(cover_base64) = &info.cover_base64 {
+    //     cover_base64.split(",").map(|s| s.to_string()).collect::<Vec<String>>()
+    // } else {
+    //     Vec::<String>::new()
+    // };
+    //     let cover_base64 = cover_base64_parts[1].to_string();
+    //     let color_bytes = BASE64_STANDARD
+    //         .decode(cover_base64.as_bytes())
+    //         .map_err(|e| Error::Base64Error(e.to_string()))?;
+    // info.cover = color_bytes.to_vec();
     let path = Path::from(&info.path);
     info.save()?;
     println!("file saved in {path:#?}", path = path.to_string());
-    app.emit("cover-selected", &info).unwrap();
-    app.emit("file-selected", &info).unwrap();
-
+    app.emit("file-saved", &info).unwrap();
     Ok(())
 }
 fn open_devtools(app: &mut tauri::App) -> Result<()> {
