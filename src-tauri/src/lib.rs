@@ -72,6 +72,9 @@ fn save_file(app: AppHandle, info: MP3Info) -> Result<()> {
     let path = Path::from(&info.path);
     info.save()?;
     println!("file saved in {path:#?}", path = path.to_string());
+    app.emit("cover-selected", &info).unwrap();
+    app.emit("file-selected", &info).unwrap();
+
     Ok(())
 }
 // fn open_devtools(app: &mut tauri::App) -> Result<()> {

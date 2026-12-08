@@ -67,22 +67,24 @@ function App() {
     await listen<MP3Info>("cover-selected", (event) => {
       console.log(`cover-selected`, { event });
       let payload = event?.payload;
-      let cover_base64 = event?.payload?.cover_base64;
+      let cover_base64 = payload?.cover_base64;
+      console.log(cover_base64);
+
       if (cover_base64) {
         setInfo({
           ...info,
-          ...(event?.payload ?? {}),
+          ...(payload ?? {}),
           cover_base64: cover_base64 ?? info.cover_base64,
         });
         if (typeof event?.payload !== "string" && event?.payload) {
           setCoverImage(cover_base64);
         }
         let cover_base64 = info.cover_base64;
-        console.log(`info`, { info });
-        console.log(`cover`, { cover_base64 });
-        console.log(`payload`, { payload });
-        console.log(`event`, { event });
-        console.log(`cover_base64`, { cover_base64 });
+        /* console.log(`info`, { info });
+         * console.log(`cover`, { cover_base64 });
+         * console.log(`payload`, { payload });
+         * console.log(`event`, { event });
+         * console.log(`cover_base64`, { cover_base64 }); */
         console.log(cover_base64);
       } else {
         console.log(`undefined cover_base64`, { event });
