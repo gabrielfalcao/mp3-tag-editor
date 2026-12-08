@@ -2,7 +2,7 @@ use std::{fmt::Display, net::AddrParseError};
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error as ThisError;
-#[derive(Debug, Clone, ThisError, Serialize, Deserialize)]
+#[derive(Debug, Clone, ThisError)]
 pub enum Error {
     #[error("I/O Error {0}")]
     IOError(String),
@@ -16,6 +16,8 @@ pub enum Error {
     Id3Error(String),
     #[error("Parse Error {0}")]
     ParseError(String),
+    #[error("Base64 Error {0}")]
+    Base64Error(#[from]base64::DecodeError),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
