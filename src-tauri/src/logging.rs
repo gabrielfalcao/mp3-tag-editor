@@ -26,7 +26,11 @@ pub fn timestamp() -> String {
     timestamp.to_string()
 }
 
-pub fn setup_logger(level_filter: log::LevelFilter) -> Result<(), fern::InitError> {
+pub fn setup_logger(
+    level_filter: log::LevelFilter,
+    log_file: Option<String>,
+) -> Result<(), fern::InitError> {
+    let log_file = log_file.unwrap_or_else(|| "/var/log/name-sayer.log".to_string());
     fern::Dispatch::new()
         .format(|out, message, record| {
             let color = color_for_level(record.level());
@@ -43,7 +47,7 @@ pub fn setup_logger(level_filter: log::LevelFilter) -> Result<(), fern::InitErro
         .level_for("name_sayer::resolver", log::LevelFilter::Info)
         .level(level_filter)
         .chain(std::io::stderr())
-        .chain(fern::log_file("name-sayer.log")?)
+        .chain(fern::log_file(&log_file)?)
         .apply()?;
     Ok(())
 }

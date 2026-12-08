@@ -46,7 +46,9 @@ function App() {
       throw new Error(`no mp3 info loaded`);
     }
     await invoke<string>("save_file", { info });
-    console.log({ info });
+    let cover_base64 = event?.payload?.cover_base64;
+    console.log(`info`, { info });
+    console.log(`cover`, { cover_base64 });
   }
   async function getInfo() {
     await invoke<MP3Info>("get_info");
@@ -54,26 +56,32 @@ function App() {
 
   async function setupListeners() {
     await listen<MP3Info>("file-selected", (event) => {
-      /* setEvents({ ...(receivedEvents || {}), ...{ [event.event]: event.id } }); */
       if (!info?.title || !info?.artist || !info?.album) {
         console.log({ event });
       }
       setInfo(event.payload);
-      console.log(event.payload);
+      console.log(`file-selected`, { event });
     });
     await listen<MP3Info>("cover-selected", (event) => {
-      /* setEvents({ ...(receivedEvents || {}), ...{ [event.event]: event.id } }); */
-      if (typeof event?.payload !== "string") {
-        setCoverImage(event?.payload?.cover_base64);
-        console.log({ event });
-      }
-      setInfo({
-        ...info,
-        ...(event?.payload ?? {}),
-        cover_base64: event?.payload?.cover_base64 || info.cover_base64,
-      });
+      console.log(`cover-selected`, { event });
+      let payload = event?.payload;
+      let cover_base64 = event?.payload?.cover_base64;
+      if (cover_base64) {
+        setInfo({
+          ...info,
+          ...(event?.payload ?? {}),
+          cover_base64: cover_base64 ?? info.cover_base64,
+        });
+        if (typeof event?.payload !== "string" && event?.payload) {
+          setCoverImage(cover_base64);
+        }
 
-      console.log(`payload: setCoverImage`, { event });
+        console.log(`payload`, { payload });
+        console.log(`event`, { event });
+        console.log(`cover_base64`, { cover_base64 });
+      } else {
+        console.log(`undefined cover_base64`, { event });
+      }
     });
   }
   const noInfoSet = info === null;

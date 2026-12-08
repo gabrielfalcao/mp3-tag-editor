@@ -94,7 +94,7 @@ pub use logging::{
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    setup_logger();
+    setup_logger(log::LevelFilter::Debug, None);
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
