@@ -89,13 +89,13 @@ fn save_file(app: AppHandle, mut info: MP3Info) -> Result<()> {
     app.emit("file-saved", &info).unwrap();
     Ok(())
 }
-fn open_devtools(app: &mut tauri::App) -> Result<()> {
-    if cfg!(dev) {
-        let window = app.get_webview_window("main").unwrap();
-        window.open_devtools();
-    }
-    Ok(())
-}
+// fn open_devtools(app: &mut tauri::App) -> Result<()> {
+//     if cfg!(dev) {
+//         let window = app.get_webview_window("main").unwrap();
+//         window.open_devtools();
+//     }
+//     Ok(())
+// }
 
 #[doc(hidden)] pub mod logging;
 #[doc(inline)]
@@ -113,7 +113,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
-            open_devtools(app)?;
+            // open_devtools(app)?;
             Ok(())
         })
         .plugin(tauri_plugin_opener::init())
