@@ -34,8 +34,9 @@ interface CommandError {
 function base64ToBytes(base64Input: string): Uint8Array {
   const base64Data = base64Input.includes(",")
     ? base64Input.split(",")[1]
-    : base64Input;
-  return Uint8Array.fromBase64(base64Data);
+                   : base64Input;
+  const encoder = new TextEncoder();
+  return encoder.encode(atob(base64Data));
 }
 function App() {
   const [showAlert, setShowAlert] = useState(false);
@@ -82,8 +83,8 @@ function App() {
     });
     await listen<MP3Info>("cover-selected", (event) => {
       console.log(`cover-selected`, { event });
-      let payload = event?.payload;
-      let cover_base64 = payload?.cover_base64 ?? info.cover_base64;
+      const payload = event?.payload;
+      const cover_base64 = payload?.cover_base64 ?? info.cover_base64;
       console.log(cover_base64);
       if (cover_base64) {
         setInfo({
@@ -95,7 +96,6 @@ function App() {
         if (typeof event?.payload !== "string" && event?.payload) {
           setCoverImage(cover_base64);
         }
-        let cover_base64 = info.cover_base64;
         /* console.log(`info`, { info });
          * console.log(`cover`, { cover_base64 });
          * console.log(`payload`, { payload });
