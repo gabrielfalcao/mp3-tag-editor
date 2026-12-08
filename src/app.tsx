@@ -96,11 +96,6 @@ function App() {
         if (typeof event?.payload !== "string" && event?.payload) {
           setCoverImage(cover_base64);
         }
-        /* console.log(`info`, { info });
-         * console.log(`cover`, { cover_base64 });
-         * console.log(`payload`, { payload });
-         * console.log(`event`, { event });
-         * console.log(`cover_base64`, { cover_base64 }); */
         console.log(cover_base64);
       } else {
         console.log(`undefined cover_base64`, { event });
