@@ -27,10 +27,10 @@ interface CommandError {
   kind: "NotFound" | "DatabaseError";
   message: string;
 }
-function base64ToBytes(base64Input: string): Uint8Array{
-  const base64Data = base64Input.includes(',')
-                   ? base64Input.split(',')[1]
-                   : base64Input;
+function base64ToBytes(base64Input: string): Uint8Array {
+  const base64Data = base64Input.includes(",")
+    ? base64Input.split(",")[1]
+    : base64Input;
   return Uint8Array.fromBase64(base64Data);
 }
 function App() {
@@ -50,7 +50,8 @@ function App() {
     if (!info?.title || !info.album || !info.artist) {
       throw new Error(`no mp3 info loaded`);
     }
-    info.cover = base64ToBytes(info.cover_base64);
+    info.cover = base64ToBytes(coverImage);
+    info.cover_base64 = coverImage;
     await invoke<string>("save_file", { info });
   }
   async function getInfo() {
