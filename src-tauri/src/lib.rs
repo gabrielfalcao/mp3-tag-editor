@@ -76,7 +76,7 @@ fn save_file(app: AppHandle, mut info: MP3Info) -> Result<()> {
         Vec::<String>::new()
     };
     let cover_base64 = cover_base64_parts[1].to_string();
-    let color_bytes = BASE64_STANDARD.decode(cover_base64.as_bytes())?;
+    let color_bytes = BASE64_STANDARD.decode(cover_base64.as_bytes()).map_err(|e|Error::Base64Error(e.to_string()))?;
     info.cover = color_bytes.to_vec();
     let path = Path::from(&info.path);
     info.save()?;
