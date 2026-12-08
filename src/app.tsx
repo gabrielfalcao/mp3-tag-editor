@@ -57,7 +57,7 @@ function App() {
         console.log({ event });
       }
       setInfo(event.payload);
-      let cover_base64 = info.cover_base64;
+      let cover_base64 = info?.cover_base64 ?? event?.payload?.cover_base64;
       console.log(`info`, { info });
       console.log(`cover`, { cover_base64 });
       console.log(cover_base64);
@@ -67,14 +67,13 @@ function App() {
     await listen<MP3Info>("cover-selected", (event) => {
       console.log(`cover-selected`, { event });
       let payload = event?.payload;
-      let cover_base64 = payload?.cover_base64;
       console.log(cover_base64);
-
+      let cover_base64 = payload?.cover_base64 ?? info.cover_base64;
       if (cover_base64) {
         setInfo({
           ...info,
           ...(payload ?? {}),
-          cover_base64: cover_base64 ?? info.cover_base64,
+          cover_base64,
         });
         if (typeof event?.payload !== "string" && event?.payload) {
           setCoverImage(cover_base64);
@@ -104,37 +103,39 @@ function App() {
     <Container>
       <Row>
         <Col md={4}>
-          <Row>
-            <Col>
-              <Image src={logo} width="150" height="150" />
-            </Col>
-            <Col>
-              <ButtonGroup>
-                <Button
-                  variant="warning"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    openFile();
-                  }}
-                  type="button"
-                >
-                  Open File
-                </Button>
-                <Button
-                  variant="primary"
-                  type="button"
-                  disabled={noInfoSet}
+          <center>
+            <Row>
+              <Col>
+                <Image src={logo} width="300" height="300" />
+              </Col>
+              <Col>
+                <ButtonGroup>
+                  <Button
+                    variant="warning"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      openFile();
+                    }}
+                    type="button"
+                  >
+                    Open File
+                  </Button>
+                  <Button
+                    variant="primary"
+                    type="button"
+                    disabled={noInfoSet}
 
-                  onClick={(e) => {
-                    e.preventDefault();
-                    saveFile();
-                  }}
-                >
-                  Save
-                </Button>
-              </ButtonGroup>
-            </Col>
-          </Row>
+                    onClick={(e) => {
+                      e.preventDefault();
+                      saveFile();
+                    }}
+                  >
+                    Save
+                  </Button>
+                </ButtonGroup>
+              </Col>
+            </Row>
+          </center>
         </Col>
         <Col md={8}>
           <Form>
@@ -146,7 +147,7 @@ function App() {
                     type="text"
                     size="sm"
                     readOnly
-                    value={info?.path}
+                    defaultValue={info?.path}
                   />
                 </Form.Group>
                 <Form.Group className="mb-3" controlId="title-name">
@@ -155,7 +156,7 @@ function App() {
                     type="text"
                     size="sm"
                     readOnly
-                    value={info?.filename}
+                    defaultValue={info?.filename}
                   />
                 </Form.Group>
               </Col>
