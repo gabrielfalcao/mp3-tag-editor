@@ -12,7 +12,7 @@ import Modal from "react-bootstrap/Modal";
 import ButtonGroup from "react-bootstrap/ButtonGroup";
 import logo from "./logo.png";
 import { TrayIcon } from "@tauri-apps/api/tray";
-import TempAlert from "./alert";
+import SuccessAlert from "./success-alert";
 
 interface MP3Info {
   path: string;
@@ -113,7 +113,7 @@ function App() {
   console.log({ info });
   return (
     <Container>
-      {showAlert ? <TempAlert /> : null}
+      {showAlert ? <SuccessAlert /> : null}
 
       <Row>
         <Col md={4}>
@@ -261,6 +261,13 @@ function App() {
                   </center>
                 ) : null}
               </Col>
+              <Row>
+                <Col>
+                  This is a minimalistic ID3 editor for MP3 files. This is free and open-source and will stay like that forever.
+                  If you find any bugs or want to contribute please head to its GitHub repository <a href="https://github.com/gabrielfalcao/mp3-tag-editor/">https://github.com/gabrielfalcao/mp3-tag-editor</a>
+                </Col>
+              </Row>
+
             </Row>
           </Form>
         </Col>
