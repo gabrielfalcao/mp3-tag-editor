@@ -122,31 +122,19 @@ function App() {
               <Col>
                 <Image src={logo} width="300" height="300" />
               </Col>
+            </Row>
+            <Row>
               <Col>
-                <ButtonGroup>
-                  <Button
-                    variant="warning"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      openFile();
-                    }}
-                    type="button"
-                  >
-                    Open File
-                  </Button>
-                  <Button
-                    variant="primary"
-                    type="button"
-                    disabled={noInfoSet}
-
-                    onClick={(e) => {
-                      e.preventDefault();
-                      saveFile();
-                    }}
-                  >
-                    Save
-                  </Button>
-                </ButtonGroup>
+                <Button
+                  variant="warning"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    openFile();
+                  }}
+                  type="button"
+                >
+                  Open File
+                </Button>
               </Col>
             </Row>
           </center>
@@ -232,6 +220,19 @@ function App() {
                     }}
                   />
                 </Form.Group>
+                <Button
+                  variant="primary"
+                  type="button"
+                  disabled={noInfoSet}
+
+                  onClick={(e) => {
+                    e.preventDefault();
+                    saveFile();
+                  }}
+                >
+                  Save
+                </Button>
+
               </Col>
               <Col md={4}>
                 {hasInfo ? (
@@ -247,7 +248,7 @@ function App() {
                     <Button
                       disabled={noInfoSet}
                       variant={
-                        info?.cover_base64?.length > 0 ? "secondary" : "success"
+                      info?.cover_base64?.length > 0 ? "danger" : "success"
                       }
                       onClick={(e) => {
                         e.preventDefault();
