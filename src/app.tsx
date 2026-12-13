@@ -263,8 +263,10 @@ function App() {
               </Col>
               <Row>
                 <Col>
+                  <em>
                   This is a minimalistic ID3 editor for MP3 files. This is free and open-source and will stay like that forever.
-                  If you find any bugs or want to contribute please head to its GitHub repository <a href="https://github.com/gabrielfalcao/mp3-tag-editor/">https://github.com/gabrielfalcao/mp3-tag-editor</a>
+                    If you find any bugs or want to contribute please head to its GitHub repository <a href="https://github.com/gabrielfalcao/mp3-tag-editor/">https://github.com/gabrielfalcao/mp3-tag-editor</a>
+                  </em>
                 </Col>
               </Row>
 
