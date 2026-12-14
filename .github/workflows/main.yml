@@ -62,18 +62,14 @@ jobs:
       - name: Compile standalone binary
         shell: bash
         run: |
-          mkdir -p dist
-          BIN_PATH="dist/${PKG_NAME}"
-          if [ "${{ matrix.target }}" = "x86_64-pc-windows-msvc" ]; then
-            BIN_PATH="${BIN_PATH}.exe"
-          fi
-          deno compile --no-check --target "${{ matrix.target }}" --output "$BIN_PATH" "${{ env.ENTRYPOINT }}"
+          cargo tauri build
 
       - name: Package archive
         shell: bash
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           ASSET_BASENAME="${PKG_NAME}-${VERSION}-${{ matrix.target }}"
+          mkdir -p dist
           cd dist
           if [ "${{ matrix.archive_type }}" = "zip" ]; then
             7z a "../${ASSET_BASENAME}.zip" "${PKG_NAME}.exe"
