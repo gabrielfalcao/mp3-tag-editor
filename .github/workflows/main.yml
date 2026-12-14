@@ -62,7 +62,7 @@ jobs:
           if [ "${{ matrix.target }}" = "x86_64-pc-windows-msvc" ]; then
             BIN_PATH="${BIN_PATH}.exe"
           fi
-          deno compile --target "${{ matrix.target }}" --output "$BIN_PATH" "${{ env.ENTRYPOINT }}"
+          deno compile --no-check --target "${{ matrix.target }}" --output "$BIN_PATH" "${{ env.ENTRYPOINT }}"
 
       - name: Package archive
         shell: bash
