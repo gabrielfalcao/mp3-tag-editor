@@ -47,6 +47,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: lts
+          cache: false
+
+      - name: install deps
+        shell: bash
+        run: |
+          deno install
+          cargo install create-tauri-app --locked
+          deno run -A npm:create-tauri-app
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.PUBLISH_PACKAGES }}
