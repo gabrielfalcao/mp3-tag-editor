@@ -54,6 +54,11 @@ jobs:
           deno-version: lts
           cache: false
 
+      - name: install deps
+        shell: bash
+        run: |
+          deno install
+
       - name: Compile standalone binary
         shell: bash
         run: |
