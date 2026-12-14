@@ -1,15 +1,24 @@
 #![allow(unused)]
 #[doc(hidden)] pub mod errors;
+#[doc(hidden)] pub mod logging;
+#[doc(inline)]
+pub use logging::{
+    color_for_level,
+    rgb_from_fern_color,
+    setup_logger,
+    style_from_fern_color,
+    timestamp,
+};
+#[doc(hidden)] pub mod mp3_loader;
 use std::sync::mpsc::channel;
 
 use base64::prelude::*;
 #[doc(inline)] pub use errors::{Error, Result};
 use iocore::Path;
+#[doc(inline)] pub use mp3_loader::{MP3Info, set_cover};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, EventTarget, Manager, ipc::Channel, tray::TrayIconBuilder};
 use tauri_plugin_dialog::DialogExt;
-#[doc(hidden)] pub mod mp3_loader;
-#[doc(inline)] pub use mp3_loader::{MP3Info, set_cover};
 #[tauri::command(rename_all = "snake_case")]
 async fn open_file(app: AppHandle) -> Result<()> {
     app.dialog().file().add_filter("MP3 Files", &["mp3"]).pick_file(
@@ -18,7 +27,7 @@ async fn open_file(app: AppHandle) -> Result<()> {
                 let path = Path::from(file_path.expect("filepath").to_string());
                 let tags = MP3Info::load(&path).unwrap();
                 app.emit("file-selected", &tags).unwrap();
-                println!("selected file: {path}");
+                println!("opening file: {path}");
             }
             None => {
                 eprintln!("no file loaded");
@@ -66,7 +75,7 @@ async fn open_cover_file(app: AppHandle, mut tags: MP3Info) -> Result<()> {
 }
 
 #[tauri::command(rename_all = "snake_case")]
-fn save_file(app: AppHandle, mut info: MP3Info) -> Result<()> {
+async fn save_file(app: AppHandle, mut info: MP3Info) -> Result<()> {
     dbg!(&info.title);
     dbg!(&info.artist);
     dbg!(&info.album);
@@ -96,16 +105,6 @@ fn save_file(app: AppHandle, mut info: MP3Info) -> Result<()> {
 //     }
 //     Ok(())
 // }
-
-#[doc(hidden)] pub mod logging;
-#[doc(inline)]
-pub use logging::{
-    color_for_level,
-    rgb_from_fern_color,
-    setup_logger,
-    style_from_fern_color,
-    timestamp,
-};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
