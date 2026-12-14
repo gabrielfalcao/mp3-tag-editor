@@ -42,7 +42,7 @@ jobs:
 
     env:
       PKG_NAME: mp3-tag-editor
-      ENTRYPOINT: src/main.ts
+      ENTRYPOINT: src/main.tsx
 
     steps:
       - name: Checkout repository
