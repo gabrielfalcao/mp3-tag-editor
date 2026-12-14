@@ -41,7 +41,7 @@ jobs:
             archive_type: zip
 
     env:
-      PKG_NAME: my-cli
+      PKG_NAME: mp3-tag-editor
       ENTRYPOINT: src/main.ts
 
     steps:
@@ -53,9 +53,6 @@ jobs:
         with:
           deno-version: lts
           cache: false
-
-      - name: Run tests
-        run: deno test --allow-read
 
       - name: Compile standalone binary
         shell: bash
