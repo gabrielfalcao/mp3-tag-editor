@@ -12,7 +12,7 @@ importers:
         specifier: ^2
         version: 2.13.0
       '@tauri-apps/plugin-opener':
-        specifier: ^2
+        specifier: ~2
         version: 2.7.3
       bootswatch:
         specifier: ^5.3.8
