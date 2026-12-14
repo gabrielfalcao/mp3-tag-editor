@@ -16,7 +16,7 @@ jobs:
     name: Build (${{ matrix.os }} - ${{ matrix.arch }})
     runs-on: ${{ matrix.os }}
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         include:
           - os: macos-latest
@@ -52,7 +52,7 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: lts
-          cache: true
+          cache: false
 
       - name: Run tests
         run: deno test --allow-read
