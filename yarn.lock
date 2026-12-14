@@ -249,7 +249,7 @@
     "@tauri-apps/cli-win32-ia32-msvc" "2.13.1"
     "@tauri-apps/cli-win32-x64-msvc" "2.13.1"
 
-"@tauri-apps/plugin-opener@^2":
+"@tauri-apps/plugin-opener@~2":
   version "2.7.3"
   resolved "https://registry.yarnpkg.com/@tauri-apps/plugin-opener/-/plugin-opener-2.7.3.tgz#a0a264bd038200bd616c0c390c6a812d10ce4e70"
   integrity sha512-Nm+v7vLBCDzYZxrmCJhpMgtPsPsKt5myMs7SMU/aBjPOmAFI1RrHfhMz7t5KlxjMOzRcelyNq1/j0pmC9SmBVA==

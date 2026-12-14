@@ -35,7 +35,7 @@ jobs:
           node-version: lts/*
       - uses: denoland/setup-deno@v2
         with:
-          deno-version: v2.1.x
+          deno-version: v2.9.9
       - name: install Rust stable
         uses: dtolnay/rust-toolchain@stable
         with:
