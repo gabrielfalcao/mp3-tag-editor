@@ -1,4 +1,4 @@
-name: 'publish'
+name: 'publish packages'
 
 on:
   workflow_dispatch:
@@ -59,10 +59,10 @@ jobs:
 
       - uses: tauri-apps/tauri-action@v1
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.PUBLISH_PACKAGES }}
         with:
-          tagName: app-v__VERSION__ # the action automatically replaces __VERSION__ with the app version.
-          releaseName: 'App v__VERSION__'
+          tagName: mp3-tag-editor-v__VERSION__ # the action automatically replaces __VERSION__ with the app version.
+          releaseName: 'MP3 Tag Editor v__VERSION__'
           releaseBody: 'See the assets to download this version and install.'
           releaseDraft: true
           prerelease: false
