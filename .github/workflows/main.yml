@@ -67,7 +67,7 @@ jobs:
         run: |
           deno install
           cargo install create-tauri-app --locked
-
+          deno run -A npm:create-tauri-app
 
       - name: Compile standalone binary
         shell: bash
