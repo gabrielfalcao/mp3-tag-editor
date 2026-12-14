@@ -54,10 +54,20 @@ jobs:
           deno-version: lts
           cache: false
 
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
       - name: install deps
         shell: bash
         run: |
           deno install
+          cargo install create-tauri-app --locked
+
 
       - name: Compile standalone binary
         shell: bash
