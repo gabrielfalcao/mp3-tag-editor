@@ -277,12 +277,6 @@
       ],
       "bin": true
     },
-    "@tauri-apps/plugin-clipboard-manager@2.5.0": {
-      "integrity": "sha512-dibUy1nKURYDXRMvjNk4deAbTZ5jPQ8wCE4nolt5xniryWgXQ4sK2GkFXoXlHbRdPzfZptZj95BRLfalA7m/2Q==",
-      "dependencies": [
-        "@tauri-apps/api"
-      ]
-    },
     "@tauri-apps/plugin-opener@2.7.3": {
       "integrity": "sha512-Nm+v7vLBCDzYZxrmCJhpMgtPsPsKt5myMs7SMU/aBjPOmAFI1RrHfhMz7t5KlxjMOzRcelyNq1/j0pmC9SmBVA==",
       "dependencies": [

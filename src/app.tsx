@@ -34,7 +34,7 @@ interface CommandError {
 function base64ToBytes(base64Input: string): Uint8Array {
   const base64Data = base64Input.includes(",")
     ? base64Input.split(",")[1]
-                   : base64Input;
+    : base64Input;
   const encoder = new TextEncoder();
   return encoder.encode(atob(base64Data));
 }
@@ -172,7 +172,7 @@ function App() {
                     size="sm"
                     disabled={noInfoSet}
                     placeholder="Unknown Title"
-                    value={info?.title}
+                    value={info?.title ?? ""}
                     onChange={(e) => {
                       setInfo({ ...info, title: e.target.value });
                     }}
@@ -186,7 +186,7 @@ function App() {
                     size="sm"
                     disabled={noInfoSet}
                     placeholder="Unknown Artist"
-                    value={info?.artist}
+                    value={info?.artist ?? ""}
                     onChange={(e) => {
                       setInfo({ ...info, artist: e.target.value });
                     }}
@@ -203,7 +203,7 @@ function App() {
                     onChange={(e) => {
                       setInfo({ ...info, album: e.target.value });
                     }}
-                    value={info?.album}
+                    value={info?.album ?? ""}
                   />
                 </Form.Group>
 
@@ -214,7 +214,7 @@ function App() {
                     size="sm"
                     placeholder="Unknown Album Artist"
                     disabled={noInfoSet}
-                    value={info?.album_artist}
+                    value={info?.album_artist ?? ""}
                     onChange={(e) => {
                       setInfo({ ...info, album_artist: e.target.value });
                     }}
@@ -232,7 +232,6 @@ function App() {
                 >
                   Save
                 </Button>
-
               </Col>
               <Col md={4}>
                 {hasInfo ? (
@@ -248,7 +247,7 @@ function App() {
                     <Button
                       disabled={noInfoSet}
                       variant={
-                      info?.cover_base64?.length > 0 ? "danger" : "success"
+                        info?.cover_base64?.length > 0 ? "danger" : "success"
                       }
                       onClick={(e) => {
                         e.preventDefault();
@@ -261,7 +260,6 @@ function App() {
                   </center>
                 ) : null}
               </Col>
-
             </Row>
           </Form>
         </Col>
@@ -269,12 +267,15 @@ function App() {
       <Row>
         <Col>
           <em>
-            This is a minimalistic ID3 editor for MP3 files. This is free and open-source and will stay like that forever.
-            If you find any bugs or want to contribute please head to its GitHub repository <a href="https://github.com/gabrielfalcao/mp3-tag-editor/">https://github.com/gabrielfalcao/mp3-tag-editor</a>
+            This is a minimalistic ID3 editor for MP3 files. This is free and
+            open-source and will stay like that forever. If you find any bugs or
+            want to contribute please head to its GitHub repository{" "}
+            <a href="https://github.com/gabrielfalcao/mp3-tag-editor/">
+              https://github.com/gabrielfalcao/mp3-tag-editor
+            </a>
           </em>
         </Col>
       </Row>
-
     </Container>
   );
 }
