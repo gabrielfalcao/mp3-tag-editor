@@ -140,10 +140,14 @@ async fn open_cover_file(
 
 #[tauri::command(rename_all = "snake_case")]
 async fn save_file(app: AppHandle, mut info: MP3Info) -> Result<MP3Info> {
-    let path = Path::from(&info.path);
     info.save()?;
-    println!("file saved in {path:#?}", path = path.to_string());
-    let tags = MP3Info::load(&path).unwrap();
+    println!("file saved in {path:#?}, reloading MP3Info", path = info.path.to_string());
+    let tags = MP3Info::load(&Path::from(&info.path))?;
+    println!(
+        "file saved in {path:#?}, returning newly loaded MP3Info, has cover: {has_cover}",
+        path = info.path.to_string(),
+        has_cover = tags.cover.len() > 0,
+    );
     Ok(tags)
 }
 fn open_devtools(app: &mut tauri::App) -> Result<()> {
@@ -160,7 +164,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
-            // open_devtools(app)?;
+            open_devtools(app)?;
             Ok(())
         })
         .plugin(tauri_plugin_opener::init())
