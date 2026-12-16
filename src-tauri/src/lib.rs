@@ -150,13 +150,13 @@ async fn save_file(app: AppHandle, mut info: MP3Info) -> Result<MP3Info> {
     );
     Ok(info)
 }
-fn open_devtools(app: &mut tauri::App) -> Result<()> {
-    if cfg!(dev) {
-        let window = app.get_webview_window("main").unwrap();
-        window.open_devtools();
-    }
-    Ok(())
-}
+// fn open_devtools(app: &mut tauri::App) -> Result<()> {
+//     if cfg!(dev) {
+//         let window = app.get_webview_window("main").unwrap();
+//         window.open_devtools();
+//     }
+//     Ok(())
+// }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -164,7 +164,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
-            open_devtools(app)?;
+            // open_devtools(app)?;
             Ok(())
         })
         .plugin(tauri_plugin_opener::init())
