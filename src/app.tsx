@@ -15,106 +15,59 @@ import { TrayIcon } from "@tauri-apps/api/tray";
 import SuccessAlert from "./success-alert";
 
 interface MP3Info {
-  path: string;
-  location: string;
-  filename: string;
-  artist: string;
+  title: string;
   album: string;
   album_artist: string | null;
+  artist: string;
+
   cover: Uint8Array;
-  title: string;
-  cover_base64: string | null;
   cover_description: string | null;
+  cover_mime_type: string | null;
+
+  filename: string;
+  location: string;
+  path: string;
 }
 
 interface CommandError {
   kind: "NotFound" | "DatabaseError";
   message: string;
 }
-function base64ToBytes(base64Input: string): Uint8Array {
-  const base64Data = base64Input.includes(",")
-    ? base64Input.split(",")[1]
-    : base64Input;
-  const encoder = new TextEncoder();
-  return encoder.encode(atob(base64Data));
-}
 function App() {
   const [showAlert, setShowAlert] = useState(false);
   const [file, setFile] = useState("");
   const [info, setInfo] = useState<MP3Info>(null);
   const [coverImage, setCoverImage] = useState("");
-  const [events, setEvents] = useState("");
-  const [enableEvents, setEnableEvents] = useState(true);
-  const receivedEvents = {};
+
   async function openFile() {
-    await invoke<string>("open_file");
+    const info = await invoke<MP3Info>("open_file");
+    setInfo(info);
+    console.log({ info });
   }
   async function openCoverFile() {
-    await invoke<string>("open_cover_file", { tags: info });
+    let info = await invoke<MP3Info>("open_cover_file", { tags: info });
+    setInfo(info);
+    console.log({ info });
   }
   async function saveFile() {
     if (!info?.title || !info.album || !info.artist) {
       throw new Error(`no mp3 info loaded`);
     }
-    info.cover = base64ToBytes(coverImage);
-    info.cover_base64 = coverImage;
-    await invoke<string>("save_file", { info });
+    let info = await invoke<MP3Info>("save_file", { info });
+    setInfo(info);
+    console.log({ info });
   }
   async function getInfo() {
-    await invoke<MP3Info>("get_info");
-  }
-  TrayIcon.new({ tooltip: "awesome tray tooltip" }).then((tray) => {
-    tray.setTooltip("MP3 ID3 Tag Editor").then(() => {
-      console.log(`tray setup`);
-    });
-  });
-  async function setupListeners() {
-    await listen<MP3Info>("file-selected", (event) => {
-      console.log(`file-selected`, { event });
-      if (!info?.title || !info?.artist || !info?.album) {
-        console.log({ event });
-      }
-      setInfo(event.payload);
-      let cover_base64 = info?.cover_base64 ?? event?.payload?.cover_base64;
-    });
-    await listen<MP3Info>("file-saved", (event) => {
-      console.log(`file-saved`, { event });
-      setShowAlert(true);
-    });
-    await listen<MP3Info>("cover-selected", (event) => {
-      console.log(`cover-selected`, { event });
-      const payload = event?.payload;
-      const cover_base64 = payload?.cover_base64 ?? info.cover_base64;
-      console.log(cover_base64);
-      if (cover_base64) {
-        setInfo({
-          ...info,
-          ...(payload ?? {}),
-          cover: base64ToBytes(cover_base64),
-          cover_base64,
-        });
-        if (typeof event?.payload !== "string" && event?.payload) {
-          setCoverImage(cover_base64);
-        }
-        console.log(cover_base64);
-      } else {
-        console.log(`undefined cover_base64`, { event });
-      }
-    });
+    let info = await invoke<MP3Info>("get_info");
+    setInfo(info);
+    console.log({ info });
   }
   const noInfoSet = info === null;
   const hasInfo = !noInfoSet;
-  useEffect(() => {
-    setupListeners().then(() => {
-      console.log(`listeners setup`);
-    });
-    return () => {};
-  }, []);
   console.log({ info });
   return (
     <Container>
       {showAlert ? <SuccessAlert /> : null}
-
       <Row>
         <Col md={4}>
           <center>

@@ -18,6 +18,13 @@ pub enum Error {
     ParseError(String),
     #[error("Base64 Error {0}")]
     Base64Error(String),
+    #[error("Image Error {0}")]
+    ImageError(String),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
+impl From<image::ImageError> for Error {
+    fn from(e: image::ImageError) -> Error {
+        Error::ImageError(e.to_string())
+    }
+}

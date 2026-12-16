@@ -7,7 +7,6 @@ use std::{
     io::{BufReader, BufWriter, Cursor},
 };
 
-use base64::{Engine as _, engine::general_purpose::STANDARD};
 use icns::{IconFamily, Image};
 use id3::{
     Frame,
@@ -24,20 +23,22 @@ use sha3::{Digest, Sha3_256};
 use crate::{Error, Result};
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 pub struct MP3Info {
-    pub location: String,
-    pub path: String,
-    pub filename: String,
-    pub cover: Vec<u8>,
-    pub artist: String,
+    pub title: String,
     pub album: String,
     pub album_artist: Option<String>,
-    pub title: String,
-    pub cover_base64: Option<String>,
+    pub artist: String,
+
+    pub cover: Vec<u8>,
     pub cover_description: Option<String>,
+    pub cover_mime_type: Option<String>,
+
+    pub filename: String,
+    pub location: String,
+    pub path: String,
 }
 
 impl MP3Info {
-    pub fn set_cover(&mut self, cover_path: &Path) -> Result<String> {
+    pub fn set_cover(&mut self, cover_path: &Path) -> Result<()> {
         let cover_bytes = cover_path.read_bytes().map_err(|e| Error::IOError(e.to_string()))?;
         let reader = ImageReader::open(&cover_path.to_path_buf())
             .unwrap()
@@ -52,12 +53,10 @@ impl MP3Info {
                 )));
             }
         };
-        let b64 = STANDARD.encode(&cover_bytes);
-        let blob = format!("data:{mime_type};base64,{}", b64);
-        self.cover_base64 = Some(blob.clone());
         self.cover = cover_bytes.clone();
+        self.cover_mime_type = Some(mime_type.to_string());
         self.save().map_err(|e| Error::RuntimeError(e.to_string()))?;
-        Ok(blob)
+        Ok(())
     }
     pub fn save(&self) -> Result<()> {
         let path = Path::from(&self.path);
@@ -130,21 +129,9 @@ impl MP3Info {
         } else {
             None
         };
-        let cover_base64 = if let Some(cover_path) = cover_path.clone() {
-            let reader = ImageReader::open(&cover_path.to_path_buf())
-                .unwrap()
-                .with_guessed_format()
-                .map_err(|e| Error::RuntimeError(e.to_string()))?;
-            let mime_type = match reader.format() {
-                Some(mime) => mime.to_mime_type(),
-                None => {
-                    return Err(Error::RuntimeError(format!(
-                        "cannot detect image format of image at {path}",
-                    )));
-                }
-            };
-            let b64 = STANDARD.encode(&cover_bytes);
-            Some(format!("data:{mime_type};base64,{}", b64))
+        let cover_mime_type = if let Some(cover_path) = cover_path.clone() {
+            let mime_type = image::guess_format(&cover_bytes)?;
+            Some(mime_type.to_mime_type().to_string())
         } else {
             None
         };
@@ -156,8 +143,8 @@ impl MP3Info {
             album,
             album_artist,
             title,
-            cover_base64,
             cover: cover_bytes,
+            cover_mime_type,
             cover_description: None,
         })
     }
