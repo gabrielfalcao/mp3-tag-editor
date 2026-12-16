@@ -71,7 +71,6 @@ function App() {
     let tags = await invoke<MP3Info>("open_cover_file", { tags: info });
     setInfo(tags);
     console.log({ info, tags });
-    // debugRef.current.value = new Uint8Array(tags.cover).toBase64();
   }
   async function saveFile() {
     if (!info?.title || !info.album || !info.artist) {
@@ -89,7 +88,6 @@ function App() {
   }
   const noInfoSet = info === null;
   const hasInfo = !noInfoSet;
-  // const debugRef = useRef(null);
 
   return (
     <>
@@ -229,7 +227,7 @@ function App() {
                       <Button
                         disabled={noInfoSet}
                         variant={
-                          info?.cover_base64?.length > 0 ? "danger" : "success"
+                          info?.cover?.length > 0 ? "danger" : "success"
                         }
                         onClick={(e) => {
                           e.preventDefault();
@@ -246,22 +244,8 @@ function App() {
             </Form>
           </Col>
         </Row>
-        {/* <Row>
-            <Col>
-            <hr />
-            <h4>Debug Area</h4>
-            <textarea
-            ref={debugRef}
-            style={{
-            font: "Monaco, Monospace",
-            width: "100%",
-            height: "100%",
-            }}
-            ></textarea>
-            </Col>
-            </Row> */}
       </Container>
-      {/* <div style={{position: "fixed", bottom: "20px", left: "20px"}}>
+       <div style={{position: "fixed", bottom: "20px", left: "20px"}}>
           {" "}
           <em>
           This is a minimalistic ID3 editor for MP3 files. This is free and
@@ -271,7 +255,7 @@ function App() {
           https://github.com/gabrielfalcao/mp3-tag-editor
           </a>
           </em>
-          </div> */}
+          </div>
     </>
   );
 }
