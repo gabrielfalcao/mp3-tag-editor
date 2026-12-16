@@ -1,4 +1,4 @@
-import { useState, useEffect,useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { invoke, Channel } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import Container from "react-bootstrap/Container";
@@ -42,7 +42,9 @@ function App() {
   const [coverImage, setCoverImage] = useState("");
 
   function coverBytesToBase64DataUrl(data: Uint8Array, mimeType: string) {
-    if (!data) {return;}
+    if (!data) {
+      return;
+    }
     const cover = new Uint8Array(data);
 
     const b64 = cover.toBase64();
@@ -56,17 +58,20 @@ function App() {
     setChanged(true);
   }
   async function openFile() {
-    const info = await invoke<MP3Info>("open_file");
-    setInfoInternal(info);
-    setChanged(false);
-    console.log({ info, fn: "openFile" });
+    try {
+      const info = await invoke<MP3Info>("open_file");
+      setInfoInternal(info);
+      setChanged(false);
+      console.log({ info });
+    } catch (e) {
+      console.error(e);
+    }
   }
   async function openCoverFile() {
     let tags = await invoke<MP3Info>("open_cover_file", { tags: info });
     setInfo(tags);
-    console.log({ info, tags, fn: "openCoverFile" });
-    debugRef.current.value = (new Uint8Array(tags.cover)).toBase64();
-
+    console.log({ info, tags });
+    // debugRef.current.value = new Uint8Array(tags.cover).toBase64();
   }
   async function saveFile() {
     if (!info?.title || !info.album || !info.artist) {
@@ -75,16 +80,16 @@ function App() {
     const tags = await invoke<MP3Info>("save_file", { info });
     setInfoInternal(tags);
     setChanged(false);
-    console.log({ info, tags, fn: "saveFile" });
+    console.log({ info, tags });
   }
   async function getInfo() {
     let info = await invoke<MP3Info>("get_info");
     setInfoInternal(info);
-    console.log({ info, fn: "getInfo" });
+    console.log({ info });
   }
   const noInfoSet = info === null;
   const hasInfo = !noInfoSet;
-  const debugRef = useRef(null)
+  // const debugRef = useRef(null);
 
   return (
     <>
@@ -224,7 +229,7 @@ function App() {
                       <Button
                         disabled={noInfoSet}
                         variant={
-                        info?.cover_base64?.length > 0 ? "danger" : "success"
+                          info?.cover_base64?.length > 0 ? "danger" : "success"
                         }
                         onClick={(e) => {
                           e.preventDefault();
@@ -241,13 +246,20 @@ function App() {
             </Form>
           </Col>
         </Row>
-        <Row>
-          <Col>
+        {/* <Row>
+            <Col>
             <hr />
             <h4>Debug Area</h4>
-            <textarea ref={debugRef} style={{font: "Monaco, Monospace"}}></textarea>
-          </Col>
-        </Row>
+            <textarea
+            ref={debugRef}
+            style={{
+            font: "Monaco, Monospace",
+            width: "100%",
+            height: "100%",
+            }}
+            ></textarea>
+            </Col>
+            </Row> */}
       </Container>
       {/* <div style={{position: "fixed", bottom: "20px", left: "20px"}}>
           {" "}

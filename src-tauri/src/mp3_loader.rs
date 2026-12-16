@@ -65,7 +65,7 @@ impl MP3Info {
             .pictures()
             .find(|pic| pic.picture_type == PictureType::CoverFront)
             .or_else(|| tag.pictures().next());
-        let cover_bytes = if let Some(pic) = picture { pic.data.to_vec() } else { Vec::new() };
+        let cover_bytes = if let Some(pic) = picture { pic.data.to_vec() } else { self.cover.to_vec() };
         let cover_path = if cover_bytes.len() > 0 {
             let mut hasher = Sha3_256::new();
             hasher.update(&cover_bytes);
@@ -176,6 +176,7 @@ impl MP3Info {
             };
             // Add the picture frame to the tag
             tag.add_frame(Frame::with_content("APIC", Content::Picture(picture)));
+            log::info!("added cover to {path}");
         }
         // Save the changes back to the MP3 file
         tag.write_to_path(&path, id3::Version::Id3v24)

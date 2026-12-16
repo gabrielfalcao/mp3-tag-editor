@@ -142,13 +142,13 @@ async fn open_cover_file(
 async fn save_file(app: AppHandle, mut info: MP3Info) -> Result<MP3Info> {
     info.save()?;
     println!("file saved in {path:#?}, reloading MP3Info", path = info.path.to_string());
-    let tags = MP3Info::load(&Path::from(&info.path))?;
+    // let tags = MP3Info::load(&Path::from(&info.path))?;
     println!(
-        "file saved in {path:#?}, returning newly loaded MP3Info, has cover: {has_cover}",
+        "file saved in {path:#?}, returning same MP3Info, has cover: {has_cover}",
         path = info.path.to_string(),
-        has_cover = tags.cover.len() > 0,
+        has_cover = info.cover.len() > 0,
     );
-    Ok(tags)
+    Ok(info)
 }
 fn open_devtools(app: &mut tauri::App) -> Result<()> {
     if cfg!(dev) {
