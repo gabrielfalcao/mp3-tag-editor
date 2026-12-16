@@ -61,7 +61,17 @@ impl MP3Info {
     pub fn save(&self) -> Result<()> {
         let path = Path::from(&self.path);
         let mut tag = Tag::read_from_path(&path).unwrap_or_else(|e| Tag::new());
-        let cover_bytes = self.cover.to_vec();
+        let cover_bytes = if self.cover.is_empty() {
+            let picture = tag
+                .pictures()
+                .find(|pic| pic.picture_type == PictureType::CoverFront)
+                .or_else(|| tag.pictures().next());
+            let cover_bytes =
+                if let Some(pic) = picture { pic.data.to_vec() } else { self.cover.to_vec() };
+            cover_bytes
+        } else {
+            self.cover.to_vec()
+        };
         let cover_path = if cover_bytes.len() > 0 {
             let mut hasher = Sha3_256::new();
             hasher.update(&cover_bytes);
@@ -94,7 +104,7 @@ impl MP3Info {
 
         // Add the picture frame to the tag
         tag.add_frame(Frame::with_content("APIC", Content::Picture(picture)));
-        eprintln!("cover has {length} bytes", length=cover_bytes.len());
+        eprintln!("cover has {length} bytes", length = cover_bytes.len());
         tag.write_to_path(&path, id3::Version::Id3v24)
             .map_err(|e| Error::Id3Error(e.to_string()))?;
         Ok(())
