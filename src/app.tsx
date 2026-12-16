@@ -33,6 +33,13 @@ interface CommandError {
   kind: "NotFound" | "DatabaseError";
   message: string;
 }
+function coverBytesToBase64DataUrl(cover, mimeType) {
+  const b64 = btoa(cover);
+  const dataUrl = `data:${mimeType};base64,${b64}`;
+  console.log({cover, mimeType, dataUrl, b64});
+  return dataUrl;
+}
+
 function App() {
   const [showAlert, setShowAlert] = useState(false);
   const [file, setFile] = useState("");
@@ -45,13 +52,13 @@ function App() {
     console.log({ info });
   }
   async function openCoverFile() {
-    let info = await invoke<MP3Info>("open_cover_file", { tags: info });
-    setInfo(info);
-    console.log({ info });
+    let tags = await invoke<MP3Info>("open_cover_file", { tags: info });
+    setInfo(tags);
+    console.log({ info, tags });
   }
   async function saveFile() {
     if (!info?.title || !info.album || !info.artist) {
-      throw new Error(`no mp3 info loaded`);
+      throw new Error(`cannot save: missing title, album or artist`);
     }
     let info = await invoke<MP3Info>("save_file", { info });
     setInfo(info);
@@ -64,7 +71,6 @@ function App() {
   }
   const noInfoSet = info === null;
   const hasInfo = !noInfoSet;
-  console.log({ info });
   return (
     <Container>
       {showAlert ? <SuccessAlert /> : null}
@@ -190,7 +196,10 @@ function App() {
                 {hasInfo ? (
                   <center>
                     <Image
-                      src={info?.cover_base64}
+                      src={coverBytesToBase64DataUrl(
+                        info?.cover,
+                        info?.cover_mime_type,
+                      )}
                       thumbnail
                       onClick={(e) => {
                         e.preventDefault();
@@ -208,7 +217,7 @@ function App() {
                       }}
                       type="button"
                     >
-                      {info?.cover_base64 ? "Change" : "Set Cover"} Image
+                      {info?.cover.length > 0 ? "Change" : "Set Cover"} Image
                     </Button>
                   </center>
                 ) : null}

@@ -117,18 +117,19 @@ async fn open_cover_file(
                 return;
             }
             None => {
-                let _ = tx
-                    .send(ChannelPayload::Error(format!("failed to read cover file, dialog cancelled")));
+                let _ = tx.send(ChannelPayload::Error(format!(
+                    "failed to read cover file, dialog cancelled"
+                )));
                 return;
             }
         });
 
-    match rx.await.map_err(|e|e.to_string())? {
+    match rx.await.map_err(|e| e.to_string())? {
         ChannelPayload::Error(error) => return Err(error),
         ChannelPayload::Cover { mime_type, bytes } => {
             tags.cover = bytes;
             tags.cover_mime_type = Some(mime_type);
-            tags.save().map_err(|e| e.to_string())?;
+            // tags.save().map_err(|e| e.to_string())?;
         }
         _ => {
             unreachable!()
