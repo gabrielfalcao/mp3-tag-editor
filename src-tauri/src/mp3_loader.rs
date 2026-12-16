@@ -61,11 +61,7 @@ impl MP3Info {
     pub fn save(&self) -> Result<()> {
         let path = Path::from(&self.path);
         let mut tag = Tag::read_from_path(&path).unwrap_or_else(|e| Tag::new());
-        let picture = tag
-            .pictures()
-            .find(|pic| pic.picture_type == PictureType::CoverFront)
-            .or_else(|| tag.pictures().next());
-        let cover_bytes = if let Some(pic) = picture { pic.data.to_vec() } else { self.cover.to_vec() };
+        let cover_bytes = self.cover.to_vec();
         let cover_path = if cover_bytes.len() > 0 {
             let mut hasher = Sha3_256::new();
             hasher.update(&cover_bytes);
@@ -85,7 +81,7 @@ impl MP3Info {
         let mime_type = if let Ok(guessed) = image::guess_format(&cover_bytes) {
             guessed.to_mime_type()
         } else {
-            log::warn!("could not guess mime type, falling back to image/jpeg");
+            eprintln!("could not guess mime type, falling back to image/jpeg");
             "image/jpeg"
         }
         .to_string();
@@ -93,12 +89,12 @@ impl MP3Info {
             mime_type,
             picture_type: PictureType::CoverFront, // Front cover type
             description,
-            data: cover_bytes,
+            data: cover_bytes.clone(),
         };
 
         // Add the picture frame to the tag
         tag.add_frame(Frame::with_content("APIC", Content::Picture(picture)));
-
+        eprintln!("cover has {length} bytes", length=cover_bytes.len());
         tag.write_to_path(&path, id3::Version::Id3v24)
             .map_err(|e| Error::Id3Error(e.to_string()))?;
         Ok(())
@@ -176,7 +172,7 @@ impl MP3Info {
             };
             // Add the picture frame to the tag
             tag.add_frame(Frame::with_content("APIC", Content::Picture(picture)));
-            log::info!("added cover to {path}");
+            eprintln!("added cover to {path}");
         }
         // Save the changes back to the MP3 file
         tag.write_to_path(&path, id3::Version::Id3v24)
@@ -193,7 +189,7 @@ pub fn set_cover(mp3_path: Path, cover_path: Path, description: Option<String>) 
     let mime_type = if let Ok(guessed) = image::guess_format(&data) {
         guessed.to_mime_type()
     } else {
-        log::warn!("could not guess mime type, falling back to image/jpeg");
+        eprintln!("could not guess mime type, falling back to image/jpeg");
         "image/jpeg"
     }
     .to_string();
