@@ -104,6 +104,7 @@ function App() {
               <Row>
                 <Col>
                   <Button
+                    size="sm"
                     variant="warning"
                     onClick={(e) => {
                       e.preventDefault();
@@ -111,7 +112,7 @@ function App() {
                     }}
                     type="button"
                   >
-                    Open File
+                    Open MP3 File
                   </Button>
                 </Col>
               </Row>
@@ -199,7 +200,9 @@ function App() {
                     />
                   </Form.Group>
                   <Button
-                    variant="primary"
+                    size="sm"
+
+                    variant="success"
                     type="button"
                     disabled={noInfoSet || !changed}
                     onClick={(e) => {
@@ -207,27 +210,30 @@ function App() {
                       saveFile();
                     }}
                   >
-                    Save
+                    Save Changes
                   </Button>
                 </Col>
                 <Col md={4}>
                   {hasInfo ? (
                     <center>
-                      <Image
-                        src={coverBytesToBase64DataUrl(
-                          info?.cover,
-                          info?.cover_mime_type,
-                        )}
-                        thumbnail
-                        onClick={(e) => {
-                          e.preventDefault();
-                          openCoverFile();
-                        }}
-                      />
+                      {info?.cover.length > 0 ? (
+                        <Image
+                          src={coverBytesToBase64DataUrl(
+                            info?.cover,
+                            info?.cover_mime_type,
+                          )}
+                          thumbnail
+                          onClick={(e) => {
+                            e.preventDefault();
+                            openCoverFile();
+                          }}
+                        />
+                      ) : null}
                       <Button
+                        size="sm"
                         disabled={noInfoSet}
                         variant={
-                          info?.cover?.length > 0 ? "danger" : "success"
+                          info?.cover?.length > 0 ? "warning" : "success"
                         }
                         onClick={(e) => {
                           e.preventDefault();
@@ -235,8 +241,19 @@ function App() {
                         }}
                         type="button"
                       >
-                        {info?.cover.length > 0 ? "Change" : "Set Cover"} Image
+                        {info?.cover.length > 0 ? "Change" : "Set"} Cover Image
                       </Button>
+                      {info?.cover.length ? (
+                        <Button
+                          size="sm"
+                          variant="danger"
+                          onClick={(e) => {
+                            info.cover = new Uint8Array([]);
+                          }}
+                        >
+                          Remove Cover Image
+                        </Button>
+                      ) : null}
                     </center>
                   ) : null}
                 </Col>
@@ -245,17 +262,17 @@ function App() {
           </Col>
         </Row>
       </Container>
-       <div style={{position: "fixed", bottom: "20px", left: "20px"}}>
-          {" "}
-          <em>
-          This is a minimalistic ID3 editor for MP3 files. This is free and
+      <div style={{ position: "fixed", bottom: "20px", left: "20px" }}>
+        {" "}
+        <em>
+          This is a minimalistic ID3 editor for MP3 files. It is free and
           open-source and will stay like that forever. If you find any bugs or
           want to contribute please head to its GitHub repository{" "}
           <a href="https://github.com/gabrielfalcao/mp3-tag-editor/">
-          https://github.com/gabrielfalcao/mp3-tag-editor
+            https://github.com/gabrielfalcao/mp3-tag-editor
           </a>
-          </em>
-          </div>
+        </em>
+      </div>
     </>
   );
 }
