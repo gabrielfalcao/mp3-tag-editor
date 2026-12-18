@@ -1,5 +1,5 @@
 # The Simplest ID3 Editor
-<img width="256" height="256" alt="128x128@2x" src="https://github.com/user-attachments/assets/36c3e62c-5fc4-4012-83d8-59d4dc505db6" />
+<img width="512" height="512" alt="icon" src="https://github.com/user-attachments/assets/7573aca0-c63b-4b0b-af36-298f569c54ba" />
 
 
 ## Contributing/Hacking
@@ -18,7 +18,7 @@ cargo tauri build
 
 ## Screenshot
 
-<img width="1024" height="768" alt="screenshot" src="https://github.com/user-attachments/assets/7fe0174a-81c5-4f88-bc42-0e562eda5a23" />
+<img width="1024" height="768" alt="Screenshot 2026-12-18 at 6 10 13 PM" src="https://github.com/user-attachments/assets/7843f097-1e0e-4d8c-bcaf-f252361e797f" />
 
 
 
