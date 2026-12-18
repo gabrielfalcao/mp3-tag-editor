@@ -1,9 +1,10 @@
 [package]
 name = "mp3-tag-editor"
-version = "0.1.1"
+version = "0.2.0"
 description = "Editor of a few basic ID3 tags in MP3 files"
 authors = ["Gabriel Falcão <gabrielteratos@gmail.com>"]
 edition = "2024"
+license = "GPL-3.0-only"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 

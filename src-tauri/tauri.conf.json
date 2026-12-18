@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "MP3 Tag Editor",
+  "productName": "The Simplest ID3 Editor",
   "version": "0.1.0",
-  "identifier": "MP3.Tag.Editor",
+  "identifier": "codes.poems.ID3TagEditor.GPLv3",
   "build": {
     "beforeDevCommand": "deno task dev",
     "devUrl": "http://localhost:1420",
@@ -13,9 +13,9 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "MP3 Tag Editor",
-        "width": 2880,
-        "height": 1800
+        "title": "The Simplest ID3 Editor",
+        "width": 1024,
+        "height": 768
       }
     ],
     "security": {

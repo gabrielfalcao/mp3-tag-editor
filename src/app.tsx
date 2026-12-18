@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router";
 import { invoke, Channel } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import Container from "react-bootstrap/Container";
@@ -40,7 +41,7 @@ function App() {
   const [file, setFile] = useState("");
   const [info, setInfoInternal] = useState<MP3Info>(null);
   const [coverImage, setCoverImage] = useState("");
-
+  const navigate = useNavigate();
   function coverBytesToBase64DataUrl(data: Uint8Array, mimeType: string) {
     if (!data) {
       return;
@@ -80,6 +81,7 @@ function App() {
     setInfoInternal(tags);
     setChanged(false);
     console.log({ info, tags });
+    setShowAlert(true)
   }
   async function getInfo() {
     let info = await invoke<MP3Info>("get_info");
@@ -95,6 +97,24 @@ function App() {
         {showAlert ? <SuccessAlert /> : null}
         <Row>
           <Col md={4}>
+            <center>
+              <Row>
+                <Col>
+                  <h1>The Simplest ID3 Editor</h1>
+                  <Button
+                    size="sm"
+                    variant="link"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigate("/about")
+                    }}
+                    type="button"
+                  >
+                    About this App
+                  </Button>
+                </Col>
+              </Row>
+            </center>
             <center>
               <Row>
                 <Col>
@@ -114,6 +134,7 @@ function App() {
                   >
                     Open MP3 File
                   </Button>
+
                 </Col>
               </Row>
             </center>
@@ -233,7 +254,7 @@ function App() {
                         size="sm"
                         disabled={noInfoSet}
                         variant={
-                          info?.cover?.length > 0 ? "warning" : "success"
+                        info?.cover?.length > 0 ? "warning" : "success"
                         }
                         onClick={(e) => {
                           e.preventDefault();
@@ -262,17 +283,6 @@ function App() {
           </Col>
         </Row>
       </Container>
-      <div style={{ position: "fixed", bottom: "20px", left: "20px" }}>
-        {" "}
-        <em>
-          This is a minimalistic ID3 editor for MP3 files. It is free and
-          open-source and will stay like that forever. If you find any bugs or
-          want to contribute please head to its GitHub repository{" "}
-          <a href="https://github.com/gabrielfalcao/mp3-tag-editor/">
-            https://github.com/gabrielfalcao/mp3-tag-editor
-          </a>
-        </em>
-      </div>
     </>
   );
 }

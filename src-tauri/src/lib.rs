@@ -150,21 +150,38 @@ async fn save_file(app: AppHandle, mut info: MP3Info) -> Result<MP3Info> {
     );
     Ok(info)
 }
-// fn open_devtools(app: &mut tauri::App) -> Result<()> {
-//     if cfg!(dev) {
-//         let window = app.get_webview_window("main").unwrap();
-//         window.open_devtools();
-//     }
-//     Ok(())
-// }
+#[cfg(debug_assertions)]
+fn open_devtools(app: &mut tauri::App) -> Result<()> {
+    if cfg!(dev) {
+        let window = app.get_webview_window("main").unwrap();
+        window.open_devtools();
+    }
+    Ok(())
+}
 
+#[cfg(debug_assertions)]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     setup_logger(log::LevelFilter::Debug, None);
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
-            // open_devtools(app)?;
+            //open_devtools(app)?;
+            Ok(())
+        })
+        .plugin(tauri_plugin_opener::init())
+        .invoke_handler(tauri::generate_handler![open_file, save_file, open_cover_file])
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}
+
+#[cfg(not(debug_assertions))]
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    setup_logger(log::LevelFilter::Debug, None);
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
             Ok(())
         })
         .plugin(tauri_plugin_opener::init())

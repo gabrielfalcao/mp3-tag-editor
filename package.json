@@ -2,6 +2,7 @@
   "name": "mp3-tag-editor",
   "private": true,
   "version": "0.1.1",
+  "license": "GPL-3.0-only",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,12 +11,14 @@
     "tauri": "tauri"
   },
   "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-opener": "^2.7.3",
     "bootswatch": "^5.3.8",
     "react": "^19.1.0",
     "react-bootstrap": "^2.10.10",
     "react-dom": "^19.1.0",
-    "@tauri-apps/api": "^2.13",
-    "@tauri-apps/plugin-opener": "^2.13"
+    "react-router": "^8.5.5",
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
     "@types/react": "^19.1.8",

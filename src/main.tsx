@@ -1,61 +1,20 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./app";
+import About from "./about";
+import { BrowserRouter, Routes, Route } from "react-router";
 
-// import 'bootswatch/dist/brite/bootstrap.min.css'
-
-// import 'bootswatch/dist/cerulean/bootstrap.min.css'
-
-// import 'bootswatch/dist/cosmo/bootstrap.min.css'
-
-// import 'bootswatch/dist/cyborg/bootstrap.min.css'
-
-// import 'bootswatch/dist/darkly/bootstrap.min.css'
-
-//import 'bootswatch/dist/flatly/bootstrap.min.css'
-
-// import 'bootswatch/dist/journal/bootstrap.min.css'
-
-//import 'bootswatch/dist/litera/bootstrap.min.css'
-
-// import 'bootswatch/dist/lumen/bootstrap.min.css'
-
-// import 'bootswatch/dist/lux/bootstrap.min.css'
-
-// import 'bootswatch/dist/materia/bootstrap.min.css'
-
-// import 'bootswatch/dist/minty/bootstrap.min.css'
-
-// import 'bootswatch/dist/morph/bootstrap.min.css'
-
-// import 'bootswatch/dist/pulse/bootstrap.min.css'
-
-// import 'bootswatch/dist/quartz/bootstrap.min.css'
-
-// import 'bootswatch/dist/sandstone/bootstrap.min.css'
-
+// Ly8gaW1wb3J0ICdib290c3dhdGNoL2Rpc3QvYnJpdGUvYm9vdHN0cmFwLm1pbi5jc3MnCi8vIGltcG9ydCAnYm9vdHN3YXRjaC9kaXN0L2NlcnVsZWFuL2Jvb3RzdHJhcC5taW4uY3NzJwovLyBpbXBvcnQgJ2Jvb3Rzd2F0Y2gvZGlzdC9jb3Ntby9ib290c3RyYXAubWluLmNzcycKLy8gaW1wb3J0ICdib290c3dhdGNoL2Rpc3QvY3lib3JnL2Jvb3RzdHJhcC5taW4uY3NzJwovLyBpbXBvcnQgJ2Jvb3Rzd2F0Y2gvZGlzdC9kYXJrbHkvYm9vdHN0cmFwLm1pbi5jc3MnCi8vaW1wb3J0ICdib290c3dhdGNoL2Rpc3QvZmxhdGx5L2Jvb3RzdHJhcC5taW4uY3NzJwovLyBpbXBvcnQgJ2Jvb3Rzd2F0Y2gvZGlzdC9qb3VybmFsL2Jvb3RzdHJhcC5taW4uY3NzJwovL2ltcG9ydCAnYm9vdHN3YXRjaC9kaXN0L2xpdGVyYS9ib290c3RyYXAubWluLmNzcycKLy8gaW1wb3J0ICdib290c3dhdGNoL2Rpc3QvbHVtZW4vYm9vdHN0cmFwLm1pbi5jc3MnCi8vIGltcG9ydCAnYm9vdHN3YXRjaC9kaXN0L2x1eC9ib290c3RyYXAubWluLmNzcycKLy8gaW1wb3J0ICdib290c3dhdGNoL2Rpc3QvbWF0ZXJpYS9ib290c3RyYXAubWluLmNzcycKLy8gaW1wb3J0ICdib290c3dhdGNoL2Rpc3QvbWludHkvYm9vdHN0cmFwLm1pbi5jc3MnCi8vIGltcG9ydCAnYm9vdHN3YXRjaC9kaXN0L21vcnBoL2Jvb3RzdHJhcC5taW4uY3NzJwovLyBpbXBvcnQgJ2Jvb3Rzd2F0Y2gvZGlzdC9wdWxzZS9ib290c3RyYXAubWluLmNzcycKLy8gaW1wb3J0ICdib290c3dhdGNoL2Rpc3QvcXVhcnR6L2Jvb3RzdHJhcC5taW4uY3NzJwovLyBpbXBvcnQgJ2Jvb3Rzd2F0Y2gvZGlzdC9zYW5kc3RvbmUvYm9vdHN0cmFwLm1pbi5jc3MnCi8vIGltcG9ydCAnYm9vdHN3YXRjaC9kaXN0L3NpbXBsZXgvYm9vdHN0cmFwLm1pbi5jc3MnCi8vIGltcG9ydCAnYm9vdHN3YXRjaC9kaXN0L3NrZXRjaHkvYm9vdHN0cmFwLm1pbi5jc3MnCi8vIGltcG9ydCAnYm9vdHN3YXRjaC9kaXN0L3NvbGFyL2Jvb3RzdHJhcC5taW4uY3NzJwovLyBpbXBvcnQgJ2Jvb3Rzd2F0Y2gvZGlzdC9zcGFjZWxhYi9ib290c3RyYXAubWluLmNzcycKLy8gaW1wb3J0ICdib290c3dhdGNoL2Rpc3Qvc3VwZXJoZXJvL2Jvb3RzdHJhcC5taW4uY3NzJwovLyBpbXBvcnQgJ2Jvb3Rzd2F0Y2gvZGlzdC91bml0ZWQvYm9vdHN0cmFwLm1pbi5jc3MnCi8vIGltcG9ydCAnYm9vdHN3YXRjaC9kaXN0L3ZhcG9yL2Jvb3RzdHJhcC5taW4uY3NzJwovLyBpbXBvcnQgJ2Jvb3Rzd2F0Y2gvZGlzdC95ZXRpL2Jvb3RzdHJhcC5taW4uY3NzJwovLyBpbXBvcnQgJ2Jvb3Rzd2F0Y2gvZGlzdC96ZXBoeXIvYm9vdHN0cmFwLm1pbi5jc3MnCg==
 import "bootswatch/dist/slate/bootstrap.min.css";
-
-// import 'bootswatch/dist/simplex/bootstrap.min.css'
-
-// import 'bootswatch/dist/sketchy/bootstrap.min.css'
-
-// import 'bootswatch/dist/solar/bootstrap.min.css'
-
-// import 'bootswatch/dist/spacelab/bootstrap.min.css'
-
-// import 'bootswatch/dist/superhero/bootstrap.min.css'
-
-// import 'bootswatch/dist/united/bootstrap.min.css'
-
-// import 'bootswatch/dist/vapor/bootstrap.min.css'
-
-// import 'bootswatch/dist/yeti/bootstrap.min.css'
-
-// import 'bootswatch/dist/zephyr/bootstrap.min.css'
-
+import "./style.css"
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
-    <App />
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<App />} />
+        <Route path="/about" element={<About />} />
+      </Routes>
+    </BrowserRouter>
+    ,
   </React.StrictMode>,
 );
