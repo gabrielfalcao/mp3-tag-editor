@@ -2,7 +2,9 @@
   "version": "5",
   "specifiers": {
     "npm:@tauri-apps/api@^2.13.0": "2.13.0",
-    "npm:@tauri-apps/cli@2": "2.13.1",
+    "npm:@tauri-apps/cli@^2.13.1": "2.13.1",
+    "npm:@tauri-apps/plugin-dialog@^2.9.0": "2.9.0",
+    "npm:@tauri-apps/plugin-fs@^2.8.0": "2.8.0",
     "npm:@tauri-apps/plugin-opener@^2.7.3": "2.7.3",
     "npm:@types/react-dom@^19.1.6": "19.3.0_@types+react@19.3.4",
     "npm:@types/react@^19.1.8": "19.3.4",
@@ -258,6 +260,18 @@
         "@tauri-apps/cli-win32-x64-msvc"
       ],
       "bin": true
+    },
+    "@tauri-apps/plugin-dialog@2.9.0": {
+      "integrity": "sha512-2IMHbcnBGurmEEe88uPd3/okUZdL9RgAkQem7N1lNWDnegsnQufHyeu79sIm+A20GeN34jZlxj5KEckAQIWk6w==",
+      "dependencies": [
+        "@tauri-apps/api"
+      ]
+    },
+    "@tauri-apps/plugin-fs@2.8.0": {
+      "integrity": "sha512-CapOJxFvXx9hguQ0dOERgoHlpy6RwmEqafXZHWULWCkxYWSLmJOjLt5WZtyirbpMQVDWhYdHQUH4jSUoJ3oOow==",
+      "dependencies": [
+        "@tauri-apps/api"
+      ]
     },
     "@tauri-apps/plugin-opener@2.7.3": {
       "integrity": "sha512-Nm+v7vLBCDzYZxrmCJhpMgtPsPsKt5myMs7SMU/aBjPOmAFI1RrHfhMz7t5KlxjMOzRcelyNq1/j0pmC9SmBVA==",
@@ -701,7 +715,9 @@
     "packageJson": {
       "dependencies": [
         "npm:@tauri-apps/api@^2.13.0",
-        "npm:@tauri-apps/cli@2",
+        "npm:@tauri-apps/cli@^2.13.1",
+        "npm:@tauri-apps/plugin-dialog@^2.9.0",
+        "npm:@tauri-apps/plugin-fs@^2.8.0",
         "npm:@tauri-apps/plugin-opener@^2.7.3",
         "npm:@types/react-dom@^19.1.6",
         "npm:@types/react@^19.1.8",
