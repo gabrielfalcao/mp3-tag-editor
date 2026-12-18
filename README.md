@@ -22,4 +22,7 @@ cargo tauri build
 
 
 
-https://github.com/user-attachments/assets/efed607c-9ee9-4240-b631-29a38647a53f
+
+
+https://github.com/user-attachments/assets/251385e3-86f8-4566-8e8e-d011067fe20d
+
