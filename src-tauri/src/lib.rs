@@ -1,14 +1,5 @@
 #![allow(unused)]
 #[doc(hidden)] pub mod errors;
-#[doc(hidden)] pub mod logging;
-#[doc(inline)]
-pub use logging::{
-    color_for_level,
-    rgb_from_fern_color,
-    setup_logger,
-    style_from_fern_color,
-    timestamp,
-};
 #[doc(hidden)] pub mod mp3_loader;
 use std::sync::mpsc::channel;
 
@@ -84,7 +75,7 @@ async fn open_cover_file(
     let (tx, rx) = oneshot::channel::<ChannelPayload>();
     app.dialog()
         .file()
-        .add_filter("Image Files", &["png", "jpg", "jpeg", "webp"])
+        .add_filter("Image Files", &["png", "jpg", "jpeg"])
         .pick_file(move |file_path| match file_path {
             Some(file_path) => {
                 let path = match file_path.clone().into_path().map_err(|e| e.to_string()) {
@@ -162,7 +153,6 @@ fn open_devtools(app: &mut tauri::App) -> Result<()> {
 #[cfg(debug_assertions)]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    setup_logger(log::LevelFilter::Debug, None);
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
@@ -178,7 +168,6 @@ pub fn run() {
 #[cfg(not(debug_assertions))]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    setup_logger(log::LevelFilter::Debug, None);
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {

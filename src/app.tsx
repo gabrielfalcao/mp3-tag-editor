@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router";
 import { invoke, Channel } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -13,7 +13,7 @@ import Modal from "react-bootstrap/Modal";
 import ButtonGroup from "react-bootstrap/ButtonGroup";
 import logo from "./logo.png";
 import { TrayIcon } from "@tauri-apps/api/tray";
-import SuccessAlert from "./success-alert";
+import TempAlert from "./temp-alert";
 
 interface MP3Info {
   title: string;
@@ -34,14 +34,29 @@ interface CommandError {
   kind: "NotFound" | "DatabaseError";
   message: string;
 }
-
+export type AlertVariants = [
+  "info",
+  "primary",
+  "secondary",
+  "danger",
+  "warning",
+  "light",
+  "dark",
+];
 function App() {
   const [showAlert, setShowAlert] = useState(false);
   const [changed, setChanged] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
+  const [alertVariant, setAlertVariant] = useState<AlertVariants>("info");
   const [file, setFile] = useState("");
   const [info, setInfoInternal] = useState<MP3Info>(null);
   const [coverImage, setCoverImage] = useState("");
   const navigate = useNavigate();
+  function displayAlert(message: string, variant: AlertVariants = "success") {
+    setAlertVariant(variant);
+    setAlertMessage(message);
+    setShowAlert(true);
+  }
   function coverBytesToBase64DataUrl(data: Uint8Array, mimeType: string) {
     if (!data) {
       return;
@@ -75,13 +90,13 @@ function App() {
   }
   async function saveFile() {
     if (!info?.title || !info.album || !info.artist) {
-      throw new Error(`cannot save: missing title, album or artist`);
+      displayAlert(`cannot save: missing title, album or artist`, "danger");
+      return;
     }
     const tags = await invoke<MP3Info>("save_file", { info });
     setInfoInternal(tags);
     setChanged(false);
-    console.log({ info, tags });
-    setShowAlert(true)
+    displayAlert(`file saved!`, "success");
   }
   async function getInfo() {
     let info = await invoke<MP3Info>("get_info");
@@ -94,7 +109,13 @@ function App() {
   return (
     <>
       <Container>
-        {showAlert ? <SuccessAlert /> : null}
+        <TempAlert
+          message={alertMessage}
+          variant={alertVariant}
+          show={showAlert}
+          timeout={3000}
+        />
+
         <Row>
           <Col md={4}>
             <center>
@@ -106,7 +127,7 @@ function App() {
                     variant="link"
                     onClick={(e) => {
                       e.preventDefault();
-                      navigate("/about")
+                      navigate("/about");
                     }}
                     type="button"
                   >
@@ -134,7 +155,6 @@ function App() {
                   >
                     Open MP3 File
                   </Button>
-
                 </Col>
               </Row>
             </center>
@@ -254,7 +274,7 @@ function App() {
                         size="sm"
                         disabled={noInfoSet}
                         variant={
-                        info?.cover?.length > 0 ? "warning" : "success"
+                          info?.cover?.length > 0 ? "warning" : "success"
                         }
                         onClick={(e) => {
                           e.preventDefault();
