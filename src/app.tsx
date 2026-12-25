@@ -34,15 +34,8 @@ interface CommandError {
   kind: "NotFound" | "DatabaseError";
   message: string;
 }
-export type AlertVariants = [
-  "info",
-  "primary",
-  "secondary",
-  "danger",
-  "warning",
-  "light",
-  "dark",
-];
+export type AlertVariants =
+  "info" | "primary" | "secondary" | "danger" | "warning" | "light" | "dark";
 function App() {
   const [showAlert, setShowAlert] = useState(false);
   const [changed, setChanged] = useState(false);
@@ -105,6 +98,7 @@ function App() {
   }
   const noInfoSet = info === null;
   const hasInfo = !noInfoSet;
+  console.log("render starting");
 
   return (
     <>
@@ -186,7 +180,9 @@ function App() {
               <Row>
                 <Col md={8}>
                   <Form.Group className="mb-3" controlId="title-name">
-                    <Form.Label>Title</Form.Label>
+                    <Form.Label>Title {info?.title ? null : <Button variant="link" onClick={(e)=>{
+                      setInfo({...info, title: info?.filename.split(".mp3")[0]})
+                    }} size="sm">Fill from filename</Button>}</Form.Label>
                     <Form.Control
                       type="text"
                       size="sm"
@@ -197,6 +193,8 @@ function App() {
                         setInfo({ ...info, title: e.target.value });
                       }}
                     />
+
+
                   </Form.Group>
 
                   <Form.Group className="mb-3" controlId="artist-name">
@@ -274,7 +272,7 @@ function App() {
                         size="sm"
                         disabled={noInfoSet}
                         variant={
-                          info?.cover?.length > 0 ? "warning" : "success"
+                        info?.cover?.length > 0 ? "warning" : "success"
                         }
                         onClick={(e) => {
                           e.preventDefault();
