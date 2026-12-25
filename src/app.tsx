@@ -35,7 +35,7 @@ interface CommandError {
   message: string;
 }
 export type AlertVariants =
-  "info" | "primary" | "secondary" | "danger" | "warning" | "light" | "dark";
+  "info" | "primary" | "secondary" | "danger" | "warning" | "light" | "dark" | "success";
 function App() {
   const [showAlert, setShowAlert] = useState(false);
   const [changed, setChanged] = useState(false);
