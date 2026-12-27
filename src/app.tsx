@@ -35,7 +35,15 @@ interface CommandError {
   message: string;
 }
 export type AlertVariants =
-  "info" | "primary" | "secondary" | "danger" | "warning" | "light" | "dark" | "success";
+  | "info"
+  | "primary"
+  | "secondary"
+  | "danger"
+  | "warning"
+  | "light"
+  | "dark"
+  | "success";
+
 function App() {
   const [showAlert, setShowAlert] = useState(false);
   const [changed, setChanged] = useState(false);
@@ -180,9 +188,23 @@ function App() {
               <Row>
                 <Col md={8}>
                   <Form.Group className="mb-3" controlId="title-name">
-                    <Form.Label>Title {info?.title ? null : <Button variant="link" onClick={(e)=>{
-                      setInfo({...info, title: info?.filename.split(".mp3")[0]})
-                    }} size="sm">Fill from filename</Button>}</Form.Label>
+                    <Form.Label>
+                      Title{" "}
+                      {info?.title ? null : info?.location ? (
+                        <Button
+                          variant="link"
+                          onClick={(e) => {
+                            setInfo({
+                              ...info,
+                              title: info?.filename.split(".mp3")[0],
+                            });
+                          }}
+                          size="sm"
+                        >
+                          Fill from filename
+                        </Button>
+                      ) : null}
+                    </Form.Label>
                     <Form.Control
                       type="text"
                       size="sm"
@@ -193,8 +215,6 @@ function App() {
                         setInfo({ ...info, title: e.target.value });
                       }}
                     />
-
-
                   </Form.Group>
 
                   <Form.Group className="mb-3" controlId="artist-name">
@@ -272,7 +292,7 @@ function App() {
                         size="sm"
                         disabled={noInfoSet}
                         variant={
-                        info?.cover?.length > 0 ? "warning" : "success"
+                          info?.cover?.length > 0 ? "warning" : "success"
                         }
                         onClick={(e) => {
                           e.preventDefault();
