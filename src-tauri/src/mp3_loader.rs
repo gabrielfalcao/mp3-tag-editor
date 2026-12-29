@@ -132,6 +132,7 @@ impl MP3Info {
             hasher.update(&cover_bytes);
             let hash = hasher.finalize();
             let mut cover_path = std::env::temp_dir();
+            cover_path.push("cover");
             fs::write(&cover_path, &cover_bytes).map_err(|e| {
                 Error::RuntimeError(format!(
                     "failed to write cover data to {cover_path}",
