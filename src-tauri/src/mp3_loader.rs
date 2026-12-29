@@ -5,6 +5,7 @@ use std::{
     fs,
     fs::File,
     io::{BufReader, BufWriter, Cursor},
+    path::{Path, PathBuf},
 };
 
 use icns::{IconFamily, Image};
@@ -16,7 +17,6 @@ use id3::{
     frame::{Content, Picture, PictureType},
 };
 use image::{DynamicImage, GenericImageView, ImageFormat, ImageReader, imageops::FilterType};
-use iocore::Path;
 use serde::{Deserialize, Serialize};
 use sha3::{Digest, Sha3_256};
 
@@ -39,7 +39,7 @@ pub struct MP3Info {
 
 impl MP3Info {
     pub fn set_cover(&mut self, cover_path: &Path) -> Result<()> {
-        let cover_bytes = cover_path.read_bytes().map_err(|e| Error::IOError(e.to_string()))?;
+        let cover_bytes = fs::read(&cover_path).map_err(|e| Error::RuntimeError(e.to_string()))?;
         let reader = ImageReader::open(&cover_path.to_path_buf())
             .unwrap()
             .with_guessed_format()
@@ -49,7 +49,7 @@ impl MP3Info {
             None => {
                 return Err(Error::RuntimeError(format!(
                     "cannot detect image format of image at {path}",
-                    path = cover_path,
+                    path = cover_path.display(),
                 )));
             }
         };
@@ -59,7 +59,7 @@ impl MP3Info {
         Ok(())
     }
     pub fn save(&self) -> Result<()> {
-        let path = Path::from(&self.path);
+        let path = PathBuf::from(&self.path);
         let mut tag = Tag::read_from_path(&path).unwrap_or_else(|e| Tag::new());
         let cover_bytes = if self.cover.is_empty() {
             let picture = tag
@@ -76,9 +76,13 @@ impl MP3Info {
             let mut hasher = Sha3_256::new();
             hasher.update(&cover_bytes);
             let hash = hasher.finalize();
-            let cover_path = Path::tmp_file();
-            cover_path.write(&cover_bytes).map_err(|e| {
-                Error::RuntimeError(format!("failed to write cover data to {cover_path}"))
+            let mut cover_path = std::env::temp_dir();
+            cover_path.push("cover");
+            fs::write(&cover_path, &cover_bytes).map_err(|e| {
+                Error::RuntimeError(format!(
+                    "failed to write cover data to {cover_path}",
+                    cover_path = cover_path.display()
+                ))
             })?;
         };
         tag.set_album(&self.album);
@@ -112,8 +116,8 @@ impl MP3Info {
     pub fn load(path: &Path) -> Result<MP3Info> {
         let mut tag = Tag::read_from_path(&path).unwrap_or_else(|e| Tag::new());
         let artist = tag.artist().map(|s| s.to_string()).unwrap_or_default();
-        let location = path.parent().unwrap().to_string();
-        let filename = path.name();
+        let location = path.parent().map(|s|s.to_str().unwrap().to_string()).unwrap();
+        let filename = path.file_name().map(|s| s.to_str().unwrap().to_string()).unwrap();
         let album = tag.album().map(|s| s.to_string()).unwrap_or_default();
         let album_artist = tag.album_artist().map(|s| s.to_string());
         let title = tag.title().map(|s| s.to_string()).unwrap_or_default();
@@ -127,9 +131,12 @@ impl MP3Info {
             let mut hasher = Sha3_256::new();
             hasher.update(&cover_bytes);
             let hash = hasher.finalize();
-            let cover_path = Path::tmp_file();
-            cover_path.write(&cover_bytes).map_err(|e| {
-                Error::RuntimeError(format!("failed to write cover data to {cover_path}"))
+            let mut cover_path = std::env::temp_dir();
+            fs::write(&cover_path, &cover_bytes).map_err(|e| {
+                Error::RuntimeError(format!(
+                    "failed to write cover data to {cover_path}",
+                    cover_path = cover_path.display()
+                ))
             })?;
             Some(cover_path)
         } else {
@@ -142,7 +149,7 @@ impl MP3Info {
             None
         };
         Ok(MP3Info {
-            path: path.to_string(),
+            path: path.display().to_string(),
             location,
             filename,
             artist,
@@ -154,7 +161,7 @@ impl MP3Info {
             cover_description: None,
         })
     }
-    pub fn set_tags(&self, path: &Path) -> Result<Path> {
+    pub fn set_tags(&self, path: &Path) -> Result<PathBuf> {
         let mut tag = Tag::read_from_path(&path).unwrap_or_else(|e| Tag::new());
         tag.set_album(&self.album);
         tag.set_title(&self.title);
@@ -182,19 +189,19 @@ impl MP3Info {
             };
             // Add the picture frame to the tag
             tag.add_frame(Frame::with_content("APIC", Content::Picture(picture)));
-            eprintln!("added cover to {path}");
+            eprintln!("added cover to {path}", path = path.display());
         }
         // Save the changes back to the MP3 file
         tag.write_to_path(&path, id3::Version::Id3v24)
             .map_err(|e| Error::Id3Error(e.to_string()))?;
-        Ok(path.clone())
+        Ok(path.to_path_buf())
     }
 }
 
-pub fn set_cover(mp3_path: Path, cover_path: Path, description: Option<String>) -> Result<()> {
+pub fn set_cover(mp3_path: &Path, cover_path: &Path, description: Option<String>) -> Result<()> {
     // Read an existing tag or create a new one
     let mut tag = Tag::read_from_path(&mp3_path).unwrap_or_else(|_| Tag::new());
-    let data = cover_path.read_bytes().unwrap();
+    let data = fs::read(cover_path).map_err(|e|Error::IOError(e.to_string()))?;
     let description = description.unwrap_or_else(|| "Cover".to_string());
     let mime_type = if let Ok(guessed) = image::guess_format(&data) {
         guessed.to_mime_type()

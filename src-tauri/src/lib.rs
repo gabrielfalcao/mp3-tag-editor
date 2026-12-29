@@ -1,11 +1,14 @@
 #![allow(unused)]
 #[doc(hidden)] pub mod errors;
 #[doc(hidden)] pub mod mp3_loader;
-use std::sync::mpsc::channel;
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    sync::mpsc::channel,
+};
 
 use base64::prelude::*;
 #[doc(inline)] pub use errors::{Error, Result};
-use iocore::Path;
 #[doc(inline)] pub use mp3_loader::{MP3Info, set_cover};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, EventTarget, Manager, ipc::Channel, tray::TrayIconBuilder};
@@ -15,8 +18,8 @@ use tokio::sync::oneshot;
 pub enum ChannelPayload {
     MP3Info(MP3Info),
     Cover { mime_type: String, bytes: Vec<u8> },
-    Path(iocore::Path),
-    File { path: Path, bytes: Vec<u8> },
+    Path(PathBuf),
+    File { path: PathBuf, bytes: Vec<u8> },
     Error(String),
 }
 #[tauri::command]
@@ -28,7 +31,7 @@ async fn open_file(app: AppHandle) -> std::result::Result<Option<MP3Info>, Strin
         move |file_path| match file_path {
             Some(file_path) => match file_path.clone().into_path().map_err(|e| e.to_string()) {
                 Ok(file_path) => {
-                    let path = Path::from(file_path);
+                    let path = PathBuf::from(file_path);
                     tx.send(ChannelPayload::Path(path));
                 }
                 Err(error) => {
@@ -73,13 +76,11 @@ async fn open_cover_file(
     mut tags: MP3Info,
 ) -> std::result::Result<Option<MP3Info>, String> {
     let (tx, rx) = oneshot::channel::<ChannelPayload>();
-    app.dialog()
-        .file()
-        .add_filter("Image Files", &["png", "jpg", "jpeg"])
-        .pick_file(move |file_path| match file_path {
+    app.dialog().file().add_filter("Image Files", &["png", "jpg", "jpeg"]).pick_file(
+        move |file_path| match file_path {
             Some(file_path) => {
                 let path = match file_path.clone().into_path().map_err(|e| e.to_string()) {
-                    Ok(path) => Path::from(path),
+                    Ok(path) => PathBuf::from(path),
                     Err(error) => {
                         let _ = tx.send(ChannelPayload::Error(format!(
                             "failed to read file path {file_path:#?}: {error}"
@@ -87,11 +88,12 @@ async fn open_cover_file(
                         return;
                     }
                 };
-                let bytes = match path.read_bytes() {
+                let bytes = match fs::read(&path) {
                     Ok(bytes) => bytes.to_vec(),
                     Err(error) => {
                         let _ = tx.send(ChannelPayload::Error(format!(
-                            "failed to read path {path}: {error}"
+                            "failed to read path {path}: {error}",
+                            path = path.display()
                         )));
                         return;
                     }
@@ -99,8 +101,10 @@ async fn open_cover_file(
                 let mime_type = if let Ok(guessed) = image::guess_format(&bytes) {
                     guessed.to_mime_type().to_string()
                 } else {
-                    let mime_type_error =
-                        format!("could not guess mime type of cover picture: {path}");
+                    let mime_type_error = format!(
+                        "could not guess mime type of cover picture: {path}",
+                        path = path.display()
+                    );
                     tx.send(ChannelPayload::Error(mime_type_error));
                     return;
                 };
@@ -113,7 +117,8 @@ async fn open_cover_file(
                 )));
                 return;
             }
-        });
+        },
+    );
 
     match rx.await.map_err(|e| e.to_string())? {
         ChannelPayload::Error(error) => return Err(error),
@@ -133,7 +138,7 @@ async fn open_cover_file(
 async fn save_file(app: AppHandle, mut info: MP3Info) -> Result<MP3Info> {
     info.save()?;
     println!("file saved in {path:#?}, reloading MP3Info", path = info.path.to_string());
-    // let tags = MP3Info::load(&Path::from(&info.path))?;
+    // let tags = MP3Info::load(&PathBuf::from(&info.path))?;
     println!(
         "file saved in {path:#?}, returning same MP3Info, has cover: {has_cover}",
         path = info.path.to_string(),
@@ -170,9 +175,7 @@ pub fn run() {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .setup(|app| {
-            Ok(())
-        })
+        .setup(|app| Ok(()))
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![open_file, save_file, open_cover_file])
         .run(tauri::generate_context!())
