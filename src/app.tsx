@@ -307,7 +307,8 @@ function App() {
                           size="sm"
                           variant="danger"
                           onClick={(e) => {
-                            info.cover = new Uint8Array([]);
+                            setInfo({ ...info, cover: new Uint8Array([]), cover_mime_type: null });
+                            setCoverImage("");
                           }}
                         >
                           Remove Cover Image

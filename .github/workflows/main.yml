@@ -1,7 +1,6 @@
 name: 'publish packages'
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
@@ -52,11 +51,11 @@ jobs:
           # Those targets are only used on macos runners so it's in an `if` to slightly speed up windows and linux builds.
           targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
-      - name: Rust cache
-        uses: swatinem/rust-cache@v2
-        with:
-          # This matches tauri's default project layout. Change this if you have a different layout.
-          workspaces: './src-tauri -> target'
+      - name: install dependencies (ubuntu only)
+        if: matrix.platform == 'ubuntu-22.04' # This must match the platform value defined above.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils
 
       - name: install frontend dependencies
         # If you don't have `beforeBuildCommand` configured you may want to build your frontend here too.
@@ -66,8 +65,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.PUBLISH_PACKAGES }}
         with:
-          tagName: mp3-tag-editor-v__VERSION__ # the action automatically replaces __VERSION__ with the app version.
-          releaseName: 'MP3 Tag Editor v__VERSION__'
+          tagName: app-v__VERSION__ # the action automatically replaces \_\_VERSION\_\_ with the app version.
+          releaseName: 'App v__VERSION__'
           releaseBody: 'See the assets to download this version and install.'
           releaseDraft: true
           prerelease: false
